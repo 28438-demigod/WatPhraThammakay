@@ -114,6 +114,7 @@ button { font-family: var(--th); }
 #screen.clear { background: transparent; pointer-events: none; }
 .wrap { width: min(760px, 92vw); text-align: center; padding: 40px 0; }
 .kicker { font-size: 14px; letter-spacing: 0.04em; color: var(--gold); }
+h1.title.small { font-size: 90px; }
 h1.title { font-family: var(--title); font-size: clamp(84px, 14vw, 160px); line-height: 1.25; margin: 18px 0 0; color: var(--ink); font-weight: 700; text-shadow: 0 0 40px rgba(217,164,65,0.25), 0 4px 30px #000; }
 .title-en { letter-spacing: 0.5em; font-size: 15px; color: var(--mute); margin: 0 0 18px 0.5em; }
 .sub { font-size: 16px; color: var(--ink); opacity: 0.85; margin: 0 auto 26px; max-width: 560px; line-height: 1.5; }
@@ -174,4 +175,68 @@ h1.title { font-family: var(--title); font-size: clamp(84px, 14vw, 160px); line-
   #inventory .slot { width: 42px; height: 42px; }
   #subtitle { font-size: 17px; bottom: 26%; }
   .menu button { min-width: 230px; }
+}
+
+/* ---------------- touch: move stick ---------------- */
+#stick { position: absolute; display: none; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 1px solid rgba(217,164,65,0.45); background: rgba(5,6,10,0.25); }
+#stick i { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(217,164,65,0.4); }
+
+/* keyboard help on computers, touch help on phones and tablets */
+.controls.touch { display: none; }
+@media (pointer: coarse) { .controls.kb { display: none; } .controls.touch { display: block; } }
+
+/* ---------------- phones held upright: ask to turn sideways ---------------- */
+#rotate { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; text-align: center; background: var(--bg); padding: 24px; }
+#rotate p { margin: 8px 0 0; font-size: 18px; }
+#rotate p.en { font-size: 14px; }
+#rotate .ph { transform-origin: 32px 26px; animation: turn 2.4s ease-in-out infinite; }
+@keyframes turn { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+@media (pointer: coarse) and (orientation: portrait) { #rotate { display: grid; } }
+
+/* ---------------- landscape phones: short screens ---------------- */
+@media (max-height: 520px) {
+  #objective { font-size: 13px; top: 8px; left: 12px; max-width: 34vw; padding: 2px 0 2px 9px; }
+  #objective .label { font-size: 10.5px; }
+  #objective ul { font-size: 11px; margin-top: 3px; }
+  #compass { top: 4px; width: 300px; height: 28px; }
+  #phone-mini { top: 6px; right: 12px; font-size: 13px; }
+  #toasts { top: 30px; right: 12px; width: 250px; gap: 5px; }
+  .toast { font-size: 12px; padding: 6px 10px; border-radius: 10px; }
+  .toast .bubble .en { font-size: 11px; }
+  #toasts .toast:nth-child(n+2) { display: none; }
+  #objective li .en { display: none; }
+  #inventory { left: 12px; bottom: 12px; gap: 8px; }
+  #inventory .slot { width: 40px; height: 40px; }
+  #inventory .slot svg { width: 22px; height: 22px; }
+  #inventory .slot b { display: none; }
+  #subtitle { font-size: 16px; bottom: 16%; }
+  #warn { font-size: 16px; top: 24%; }
+  #prompt { font-size: 14px; top: calc(50% + 24px); }
+  #stamina { bottom: 10px; }
+  #touch { right: 10px; bottom: 10px; grid-template-columns: repeat(3, 56px); gap: 6px; }
+  #touch button { height: 44px; font-size: 13px; border-radius: 12px; }
+  #plaque .card { max-height: 92vh; overflow: auto; padding: 16px 20px; }
+  #plaque .body .th { font-size: 15px; }
+  #plaque .body .en { font-size: 12.5px; }
+  #map { padding: 10px; gap: 12px; grid-template-columns: auto 240px; }
+  #map .mapwrap { height: calc(100vh - 20px); max-width: calc(100vw - 280px); }
+  #map-side { width: 240px; max-height: calc(100vh - 20px); }
+  .wrap { padding: 12px 0; }
+  .kicker { font-size: 12px; }
+  h1.title, h1.title.small { font-size: 60px; margin-top: 4px; }
+  .title-en { font-size: 12px; margin-bottom: 6px; }
+  .sub { font-size: 13px; margin-bottom: 10px; }
+  .sub .en { font-size: 11.5px; }
+  .menu { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
+  .menu button, .btn { min-width: 190px; padding: 8px 16px; font-size: 15px; }
+  .opts { gap: 10px; margin-bottom: 8px; font-size: 12px; }
+  .controls { font-size: 12px; margin: 4px 0; }
+  .disclaimer { font-size: 10.5px; margin-top: 8px; }
+  .intro p { font-size: 17px; margin-bottom: 12px; }
+  .intro p .en { font-size: 13px; }
+  .dead h2 { font-size: 30px; }
+  .dead p { margin: 10px auto 16px; }
+  .ending h2 { font-size: 44px; }
+  .ending p.big { font-size: 17px; }
+  .ending .phone { margin: 12px auto; }
 }

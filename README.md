@@ -24,7 +24,9 @@ You fell asleep in the dining hall of Khun Yay. Grandma's messages arrive on you
 
 Then walk **once clockwise around the Maha Dhammakaya Cetiya** (เวียนเทียน / pradakshina, keeping it on your right) without stopping, while the candles light behind you and the pretas walk in procession. Finally, pour the water on the white Dhamma ring (กรวดน้ำ) and recite the dedication verse.
 
-**Controls:** WASD move · mouse look · Shift run · F phone flashlight · E take / read signs · **hold Q to meditate** (“สัมมาอะระหัง”: the pretas lose you unless they are already within reach) · M map · Esc pause. Touch controls appear on phones.
+**Controls:** WASD move · mouse look · Shift run · F phone flashlight · E take / read signs · **hold Q to meditate** (“สัมมาอะระหัง”: the pretas lose you unless they are already within reach) · M map · Esc pause.
+
+**Fullscreen and landscape:** pressing Start switches to fullscreen and, on phones, locks the screen sideways (it can be turned off under เต็มจอ / Fullscreen in the menu). A phone held upright shows a “turn your phone sideways” screen until it is rotated. On phones the left thumb walks with an on-screen stick, the right thumb drags to look, and buttons cover take, meditate, flashlight, run, map and pause. iPhones do not allow web pages to go fullscreen, so there the game simply fills the landscape screen.
 
 Things to know:
 - The flashlight lets you see, but it also makes you visible from almost twice as far. The phone battery drains, and power banks are lying around.

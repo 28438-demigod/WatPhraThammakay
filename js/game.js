@@ -207,12 +207,14 @@ export class Game {
     this.state = 'pause';
     this.input.enabled = false;
     this.hud.openMap(false); this.hud.plaque(null);
-    this.hud.screen('pause', this.opts);
+    this.hud.setPlaying(false);
+    this.hud.screen('pause', { ...this.opts, isFS: !!(document.fullscreenElement || document.webkitFullscreenElement) });
   }
   resume() {
     if (this.state !== 'pause') return;
     this.state = 'play';
     this.hud.screen(null);
+    this.hud.setPlaying(true);
     this.input.enabled = true;
   }
   die() {

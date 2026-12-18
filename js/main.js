@@ -19,7 +19,7 @@ import { MASK_BOUNDS } from './world/config.js';
 
 const canvas = document.getElementById('gl');
 const mobile = matchMedia('(pointer: coarse)').matches;
-const opts = { quality: mobile ? 0 : 1, volume: 0.85, sens: 1 };
+const opts = { quality: mobile ? 0 : 1, volume: 0.85, sens: 1, fullscreen: true };
 try { Object.assign(opts, JSON.parse(localStorage.getItem('preta.opts') || '{}')); } catch (e) {}
 const saveOpts = () => { try { localStorage.setItem('preta.opts', JSON.stringify(opts)); } catch (e) {} };
 const tick = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -99,6 +99,33 @@ async function boot() {
   try { if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, camera), wait(15000)]); } catch (e) { console.warn(e); }
   await step(1, 'พร้อม', 'Ready');
 
+  // ---------------- fullscreen + landscape ----------------
+  // requested from a click (Start, Continue, Resume...); the page may refuse it, which is fine
+  const root = document.documentElement;
+  const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  opts.fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const lockLandscape = () => { try { const p = screen.orientation?.lock?.('landscape'); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  const enterFS = () => {
+    if (!opts.fullscreen) return;
+    if (!fsOn()) {
+      try {
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        const p = req && req.call(root, { navigationUI: 'hide' });
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    }
+    lockLandscape();
+  };
+  const exitFS = () => {
+    try { screen.orientation?.unlock?.(); } catch (e) {}
+    if (!fsOn()) return;
+    try { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  };
+  for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (fsOn()) lockLandscape(); rerender(); });
+  // phones held upright: the game waits behind a "turn your phone" screen
+  const portrait = () => mobile && innerHeight > innerWidth;
+  const checkOrientation = () => { if (portrait() && game.state === 'play') game.pause(); };
+
   // ---------------- UI actions ----------------
   let introN = 0;
   let lockFailed = false;
@@ -108,27 +135,28 @@ async function boot() {
   };
   const rerender = () => {
     const n = hud.screenName;
-    if (n === 'title') hud.screen('title', { ...opts, hasSave: !!Game.loadSaved() });
-    else if (n === 'pause') hud.screen('pause', { ...opts, lockFailed });
+    if (n === 'title') hud.screen('title', { ...opts, isFS: fsOn(), hasSave: !!Game.loadSaved() });
+    else if (n === 'pause') hud.screen('pause', { ...opts, isFS: fsOn(), lockFailed });
   };
   hud.onAction = (act, v) => {
     switch (act) {
-      case 'start': audio.start(); audio.setVolume(opts.volume); introN = 1; hud.screen('intro', { n: 1, cls: 'solid' }); break;
+      case 'start': enterFS(); audio.start(); audio.setVolume(opts.volume); introN = 1; hud.screen('intro', { n: 1, cls: 'solid' }); break;
       case 'introNext':
         if (introN < 4) { introN++; hud.screen('intro', { n: introN, cls: 'solid' }); }
-        else { hud.fade(1, false, 0); hud.screen(null); tryLock(); game.startNew(); }
+        else { enterFS(); hud.fade(1, false, 0); hud.screen(null); tryLock(); game.startNew(); }
         break;
-      case 'continue': { const s = Game.loadSaved(); audio.start(); audio.setVolume(opts.volume); tryLock(); if (s) game.continueFrom(s); else game.startNew(); break; }
+      case 'continue': { enterFS(); const s = Game.loadSaved(); audio.start(); audio.setVolume(opts.volume); tryLock(); if (s) game.continueFrom(s); else game.startNew(); break; }
       case 'about': hud.screen('about', { cls: game.state === 'end' ? 'solid' : '' }); break;
       case 'back': game.toTitle(); break;
       case 'lang': hud.setLang(v); rerender(); break;
       case 'quality': opts.quality = +v; saveOpts(); applyQuality(); rerender(); break;
       case 'volume': opts.volume = +v; saveOpts(); audio.setVolume(opts.volume); break;
       case 'sens': opts.sens = +v; input.sens = +v; saveOpts(); break;
-      case 'resume': tryLock(); game.resume(); break;
-      case 'map': tryLock(); game.resume(); hud.openMap(true); break;
+      case 'resume': enterFS(); tryLock(); game.resume(); break;
+      case 'map': enterFS(); tryLock(); game.resume(); hud.openMap(true); break;
+      case 'fs': opts.fullscreen = v === '1'; saveOpts(); if (opts.fullscreen) enterFS(); else exitFS(); rerender(); break;
       case 'quit': game.toTitle(); break;
-      case 'retry': audio.start(); tryLock(); game.retry(); break;
+      case 'retry': enterFS(); audio.start(); tryLock(); game.retry(); break;
       case 'closePlaque': hud.plaque(null); break;
       case 'closeMap': hud.openMap(false); break;
     }
@@ -146,7 +174,8 @@ async function boot() {
   });
   canvas.addEventListener('click', () => { if (game.state === 'play' && !input.locked && !lockFailed) tryLock(); });
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && game.state === 'pause' && !input.locked) { /* Esc again in pause does nothing */ } });
-  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); checkOrientation(); });
+  screen.orientation?.addEventListener?.('change', checkOrientation);
   document.addEventListener('visibilitychange', () => { if (document.hidden) game.pause(); });
 
   // ---------------- frame loop ----------------

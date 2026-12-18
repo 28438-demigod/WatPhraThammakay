@@ -77,6 +77,11 @@ export const S = {
     th: 'เกมนี้เป็นเรื่องแต่ง ได้แรงบันดาลใจจากความเชื่อพื้นบ้านไทยเรื่องเปรตและประเพณีสารทเดือนสิบ ฉากจำลองจากแผนที่จริงของวัดพระธรรมกาย ซึ่งเป็นศาสนสถานที่ยังใช้งานอยู่ ไม่มีเจตนาลบหลู่ศาสนา สถานที่ หรือบุคคลใด หากไปเยือนวัดจริง โปรดแต่งกายสุภาพและสำรวม',
     en: 'A work of fiction inspired by Thai folk belief about pretas and the Sat Thai festival. The setting is modelled on the real map of Wat Phra Dhammakaya, an active place of worship; no disrespect is intended to the religion, the temple or anyone connected with it. If you visit, dress modestly and be respectful.',
   },
+  controlsTouch: {
+    th: 'นิ้วซ้าย: เดิน · นิ้วขวา: ลากเพื่อมอง · ปุ่มขวาล่าง: หยิบ (E) · สมาธิ (กดค้าง) · ไฟฉาย · วิ่ง · แผนที่ · หยุด',
+    en: 'Left thumb: walk · right thumb: drag to look · buttons: take (E) · meditate (hold) · flashlight · run · map · pause',
+  },
+  rotate: { th: 'หมุนโทรศัพท์เป็นแนวนอนเพื่อเล่น', en: 'Turn your phone sideways to play' },
   controls: {
     th: 'WASD เดิน · เมาส์ มอง · Shift วิ่ง · F ไฟฉาย · E หยิบ/อ่าน · Q (ค้าง) นั่งสมาธิ · M แผนที่ · Esc หยุด',
     en: 'WASD move · Mouse look · Shift run · F flashlight · E take/read · Q (hold) meditate · M map · Esc pause',

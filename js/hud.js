@@ -157,6 +157,12 @@ export class HUD {
     while (box.children.length > 3) box.lastElementChild.remove();
   }
   update(dt) {
+    // on-screen move stick where the left thumb is
+    const T = this.input.touch, st = $('stick');
+    if (T.moveId != null) {
+      st.style.display = 'block'; st.style.left = T.ox + 'px'; st.style.top = T.oy + 'px';
+      st.firstElementChild.style.transform = `translate(${T.mx * 38}px, ${T.my * 38}px)`;
+    } else if (st.style.display !== 'none') st.style.display = 'none';
     if (this.subT > 0 && (this.subT -= dt) <= 0) $('subtitle').classList.remove('on');
     if (this.warnT > 0 && (this.warnT -= dt) <= 0) $('warn').classList.remove('on');
     for (const t of this.toastEls) {
@@ -274,7 +280,8 @@ export class HUD {
     const q = (v, label) => `<button data-act="quality" data-v="${v}" class="${o.quality === v ? 'on' : ''}">${label}</button>`;
     return `<div class="opts">${this.langOpts()}<span class="grp"><span>${inl({ th: 'ภาพ', en: 'Graphics' })}</span>${q(0, 'Low')}${q(1, 'High')}</span>
       <span class="grp"><span>${inl({ th: 'เสียง', en: 'Volume' })}</span><input type="range" min="0" max="1" step="0.05" value="${o.volume}" data-act="volume"></span>
-      <span class="grp"><span>${inl({ th: 'เมาส์', en: 'Mouse' })}</span><input type="range" min="0.3" max="2.5" step="0.1" value="${o.sens}" data-act="sens"></span></div>`;
+      ${o.fsSupported ? `<span class="grp"><span>${inl({ th: 'เต็มจอ', en: 'Fullscreen' })}</span><button data-act="fs" data-v="1" class="${o.fullscreen ? 'on' : ''}">${inl({ th: 'เปิด', en: 'On' })}</button><button data-act="fs" data-v="0" class="${o.fullscreen ? '' : 'on'}">${inl({ th: 'ปิด', en: 'Off' })}</button></span>` : ''}
+      <span class="grp"><span>${inl({ th: 'ความไวการมอง', en: 'Look speed' })}</span><input type="range" min="0.3" max="2.5" step="0.1" value="${o.sens}" data-act="sens"></span></div>`;
   }
   scr_loading(o) {
     return `<div class="wrap loading"><div class="kicker">Wat Phra Dhammakaya · Pathum Thani</div><h1 class="title">เปรต</h1>
@@ -292,7 +299,7 @@ export class HUD {
         <button data-act="about">${inl(S.about)}</button>
       </div>
       ${this.commonOpts(o)}
-      <p class="controls">${bi(S.controls)}</p>
+      <p class="controls kb">${bi(S.controls)}</p><p class="controls touch">${bi(S.controlsTouch)}</p>
       <p class="disclaimer">${bi(S.disclaimer)}</p></div>`;
   }
   scr_about() {
@@ -313,11 +320,11 @@ export class HUD {
       <div class="cont">${inl({ th: 'คลิกเพื่อดำเนินต่อ', en: 'click to continue' })}</div></div>`;
   }
   scr_pause(o) {
-    return `<div class="wrap"><div class="kicker">${inl(S.paused)}</div><h1 class="title" style="font-size:90px">${esc(S.title.th)}</h1>
+    return `<div class="wrap"><div class="kicker">${inl(S.paused)}</div><h1 class="title small">${esc(S.title.th)}</h1>
       <div class="menu"><button class="primary" data-act="resume">${inl(S.resume)}</button>
       <button data-act="map">${inl({ th: 'แผนที่', en: 'Map' })}</button>
       <button data-act="quit">${inl(S.quit)}</button></div>
-      ${this.commonOpts(o)}<p class="controls">${bi(S.controls)}</p>
+      ${this.commonOpts(o)}<p class="controls kb">${bi(S.controls)}</p><p class="controls touch">${bi(S.controlsTouch)}</p>
       ${o.lockFailed ? `<p class="controls">${inl(S.clickToLook)}</p>` : ''}</div>`;
   }
   scr_dead() {
