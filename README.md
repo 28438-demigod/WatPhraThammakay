@@ -47,48 +47,29 @@ The whole site is built from real map data at real scale. The playable area is a
 - the exact outlines of the cetiya, the Maha Ratana Wihan Khot ring, the meditation plaza, the World Dhammakaya Centre, the Phramongkolthepmuni hall, the Khun Yay hall on its island, the ubosot and the dining hall;
 - the positions of “คอร์ 11” and “คอร์ 26” in the ring, **ประตู 5** and **ประตู 7**.
 
-The monuments are modelled from published figures:
+The monuments are modelled from published figures and from photographs (aerial and ground photos on Wikimedia Commons, listed under Sources), each on its real footprint:
 
-| Landmark | What the game uses |
+| Landmark | What the game models |
 |---|---|
-| **มหาธรรมกายเจดีย์** Maha Dhammakaya Cetiya | dome ≈ 32 m high and 108 m across; the 22 stepped rings of the *Sangha-ratanam*, the white sloping *Dhamma-ratanam* ring and the golden *Buddha-ratanam* dome and terrace. Rows of small Buddha images are drawn procedurally across the gold (about 300,000 cover the real exterior). Completed in 1999. |
-| **มหารัตนวิหารคด** Maha Ratana Wihan Khot | two-storey ring around the plaza, stainless-steel roof of pyramid units on an 18 × 18 m module, numbered “cores” |
-| **ลานธรรม** meditation plaza | the gridded plaza (space for about 400,000 meditators) |
-| **สภาธรรมกายสากล** World Dhammakaya Centre | two-storey hangar-like hall on its real stepped-cross footprint, with a column grid, mats and stage |
-| **มหาวิหารพระมงคลเทพมุนี** | “flying saucer” gold dome on a circular meditation platform, with the gold statue of Luang Pu Sodh (≈ 1,000 kg, 1.5× life size) |
-| **มหาวิหารคุณยายอาจารย์ฯ** | 29 m pyramid of gold-tinted glass (2002) on the island, golden image of Khun Yay inside |
-| **อุโบสถ** ubosot | Thai-roofed ordination hall with eight *sema* boundary stones |
-| **หอฉันคุณยายอาจารย์ฯ** dining hall | where you wake up |
+| **มหาธรรมกายเจดีย์** Maha Dhammakaya Cetiya | dome ≈ 32 m high and 108 m across; the granite stepped rings of the *Sangha-ratanam*, the white sloping *Dhamma-ratanam* ring and the golden *Buddha-ratanam* dome and terrace, with rows of small Buddha images drawn across the gold (about 300,000 cover the real exterior). The north and south stairways with their cheek walls, the white portal with a red panel and golden Dhamma wheel, two tall floodlight pylons, a ring of gold ball lamps on the slope, alternating Buddhist and Thai flags around the base, the long banners (“The Cetiya of One Million Lord Buddhas”) and the loudspeaker masts on the plaza. Completed in 1999. |
+| **มหารัตนวิหารคด** Maha Ratana Wihan Khot | two-storey ring around the plaza (2004, for about 300,000 people), stainless-steel roof of pyramid units on an 18 × 18 m module, numbered “cores” |
+| **ลานธรรม** meditation plaza | the gridded plaza; a polished steel mirror-ball sculpture on a marble plinth; rows of white *klot* umbrella-tents with mosquito nets left from a retreat |
+| **สภาธรรมกายสากล** World Dhammakaya Centre | the hangar-like two-storey hall of 1997 (150,000 people upstairs, as many again below) on its real stepped-cross footprint: a long ribbed barrel vault over the centre, ridged side wings, smaller vaults on the annexes and four stair towers with teal roofs; inside, the column grid, mats and the stage with a golden Buddha image |
+| **มหาวิหารพระมงคลเทพมุนี** Phramongkolthepmuni Memorial Hall | the 108 m round hall of 2003 on its circular meditation platform: granite base with four entrance tunnels, a white roof pierced by oval skylights, a lamp post at every bay, and the golden “saucer” and dome. Inside: marble columns, rings of cushions and the gold statue of Luang Pu Sodh (≈ 1,000 kg, 1.5× life size) under a golden dome |
+| **มหาวิหารคุณยายอาจารย์ฯ** Khun Yay Memorial Hall | the 29 m hexagonal pyramid of gold-tinted plate glass in fine courses (2003) on its white balustraded terrace on the island; a golden lotus sculpture beside it; the golden tiered monument on the hexagonal island next door, ringed with blue lights |
+| **อุโบสถ** ubosot | designed after Wat Benchamabophit (ASA honourable mention, 1998): a raised, balustraded terrace with four stairways; a white hall with a red-brick lower facade, rows of lotus-capital columns, a cruciform plan with stacked charcoal roofs, white bargeboards ending in *cho fa* horns and fluted gables; eight *sema* stones |
+| **หอฉันคุณยายอาจารย์ฯ** dining hall | the round hall of 2004 (seats 6,000 monks) as seen from the air: a cone of terracotta tiles with radial ribs, a gold band, a dark band and a white stepped dome with a lantern; a long metal-roofed hall on the west side and a curved entrance canopy on the east. You wake up inside. |
+| **อาคาร ๑๐๐ ปี คุณยายอาจารย์ฯ** Centennial Building | the 15-storey sphere of 2017 with its geodesic triangular lattice and scattered lit panes, rising out of a terraced podium with ribbon windows |
 
-What is **not** real: interiors and furniture, the exact heights of ordinary buildings (estimated from footprint size), the positions of the eight blue signboards and of the street lamps, trees and power banks. The site is shown during a fictional blackout on a moonless night.
+Wooden signboards in front of the main buildings can be read in the game (press E): each gives the building's history and figures.
 
-![World Dhammakaya Centre](docs/wdc.jpg)
-![The ubosot](docs/ubosot.jpg) ![Khun Yay memorial hall](docs/khunyay.jpg)
+What is **not** real: interiors and furniture, the exact heights of ordinary buildings (estimated from footprint size), the positions of the blue signboards and of the street lamps, trees and power banks. Shapes are simplified, and building heights and roof profiles are estimated from photographs. The site is shown during a fictional blackout on a moonless night.
 
-## Beliefs in the story
-
-- **วันสารทไทย / สารทเดือนสิบ** (15th waning day of the 10th lunar month): the pretas are believed to come up for merit from their relatives, and must return at dawn.
-- **เปรต** in the *Traiphum Phra Ruang*: as tall as a sugar palm, withered, with hands as large as palm leaves and a mouth no bigger than the eye of a needle. The *Tirokuḍḍa Sutta* (Khuddakapāṭha 7) describes ghosts waiting “outside the walls” for what their relatives dedicate.
-- **กรวดน้ำ**: pouring water while dedicating merit; the verse *อิทัง โว ญาตีนัง โหตุ สุขิตา โหนตุ ญาตะโย* (“may this be for our relatives; may our relatives be happy”) comes from that sutta.
-- **เวียนเทียน**: walking clockwise around a shrine with a candle, a lotus and incense, keeping it on the right.
-- **สัมมาอะระหัง** and the crystal sphere: the mantra and visualisation of Dhammakaya meditation, used here as the way to hide.
-
-![The candle-lit circumambulation](docs/ritual.jpg)
-![A preta](docs/preta.jpg)
-
-> เกมนี้เป็นเรื่องแต่ง ได้แรงบันดาลใจจากความเชื่อพื้นบ้านไทยเรื่องเปรตและประเพณีสารทเดือนสิบ ฉากจำลองจากแผนที่จริงของวัดพระธรรมกาย ซึ่งเป็นศาสนสถานที่ยังใช้งานอยู่ ไม่มีเจตนาลบหลู่ศาสนา สถานที่ หรือบุคคลใด ไม่มีบุคคลจริงที่ยังมีชีวิตปรากฏในเกม
-> This is fiction inspired by Thai folk belief. The setting is modelled on an active place of worship, and no disrespect is intended to the religion, the temple or anyone connected with it. No living person appears in the game.
-
-## Run it
-
-It is a static web page with no build step:
-
-```sh
-python3 -m http.server 8000
-# open http://localhost:8000
-```
-
-three.js r187 is vendored in `vendor/three/`, so it runs offline apart from the Google Fonts (Sarabun, Srisakdi), which fall back to system Thai fonts. A desktop browser with a real GPU is recommended. Choose “Low” graphics on weaker machines.
+![The ubosot](docs/ubosot.jpg)
+![Khun Yay memorial hall](docs/khunyay.jpg) ![Phramongkolthepmuni memorial hall](docs/mongkol.jpg)
+![Inside the Phramongkolthepmuni hall](docs/mongkol_in.jpg) ![The centennial building](docs/centennial.jpg)
+![The dining hall from the air](docs/dining.jpg) ![World Dhammakaya Centre](docs/wdc.jpg)
+![The plaza sculpture](docs/plaza.jpg)
 
 ## How it is made
 
@@ -107,6 +88,9 @@ js/collision.js     segments + circles on a spatial hash, floor-height providers
 js/textures.js      procedural canvas textures, signs, the Buddha-image tile
 js/world/*.js       ground/water/bridges, 4,927 buildings, the ring, the cetiya, the halls,
                     trees, lamps, the candle field, sky
+js/world/arch.js    shared Thai architecture: concave roofs with cho fa horns, lotus columns,
+                    balustrades
+js/world/ubosot.js, khunyay.js, centennial.js, dining.js, plaza.js   one module per landmark
 data/map.json       the temple map in local metres (x = east, z = south, origin = cetiya centre)
 tools/overture_fetch.py  downloads the area from Overture Maps (S3, HTTP range requests)
 tools/build_map.py       turns it into data/map.json
@@ -125,9 +109,22 @@ python tools/build_map.py geo/ data/map.json
 ## Sources
 
 - Map data © OpenStreetMap contributors, distributed by the Overture Maps Foundation (release 2026-12-16), ODbL 1.0
-- dhammakaya.or.th, kalyanamitra.org: temple history, the cetiya and the halls
+- [Wat Phra Dhammakaya](https://en.wikipedia.org/wiki/Wat_Phra_Dhammakaya), English Wikipedia: building list, dates, sizes and capacities
+- dhammakaya.or.th ([the Master Nun Chandra Centennial Building](https://www.dhammakaya.or.th/dhammakaya-temple/the-master-nun-chandra-centennial-building)), kalyanamitra.org: temple history, the cetiya and the halls
 - Smithsonian Magazine, The Nation Thailand, Amusing Planet, IBTimes, Silpa-Mag, Sanook: dimensions, capacities, ceremonies
 - ไตรภูมิพระร่วง (Traiphum Phra Ruang); ติโรกุฑฑสูตร (Tirokuḍḍa Sutta)
+
+Reference photographs, [Wikimedia Commons, Category:Wat Phra Dhammakaya](https://commons.wikimedia.org/wiki/Category:Wat_Phra_Dhammakaya). They were used only as modelling references and are not included in the game:
+
+- *Wat Phra Dhammakaya aerial view May 2010*, Paul_012, CC BY-SA 3.0: the dining hall roof, the WDC roofs
+- *201701 Aerial Photo of Wat Phra Dhammakaya*, MNXANL, CC BY-SA 4.0; *Wat Phra Dhammakaya temple aerial view*, Suyash.dwivedi, CC BY-SA 3.0: site layout, roofs
+- *Aerial view of Wat Phra Dhammakaya at night* and *Aerial view of the older areas of the Dhammakaya temple complex*, Farang Rak Tham, CC BY-SA 4.0: the ubosot, its terrace and the island monument
+- *Ceremony held in front of the Memorial Hall of Khun Yai Achan*, *A golden peacock, used as a symbol for Khun Yai*, Farang Rak Tham, CC BY-SA 4.0: the glass pyramid, the lotus sculpture
+- *อุโบสถbykarissa*, Karissa072, CC0: the ubosot gables, columns and roof
+- *MemorialHall Closeup*, Jpatokal, CC BY-SA 3.0: the Phramongkolthepmuni hall
+- *The Dhammakaya Cetiya*, Honey Kochphon Onshawee, CC0: the mirror-ball sculpture and the glot tents on the plaza
+- *Dhammakaya Temple Pagoda* 1–3, 咽頭べさ, CC BY-SA 4.0; *Cetiya Gate Warning* and *Cetiya Arena*, Jpatokal, CC BY-SA 4.0; *The Dhammakaya Cetiya Earth Day 2022*, Adirach Toumlamoon, CC BY-SA 4.0; *Dhammakaya cetiya night*, Horsemilk, CC BY-SA 3.0: the cetiya stairs, portal, lamps, flags and banners
+- *A street running up to the office buildings*, *Pariyattithum School*, *Greenery at Wat Phra Dhammakaya*, Khemadhammo, CC BY-SA 4.0: streets and smaller buildings
 
 ## Credits & licences
 

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { walls, cap, merge, mesh, box } from './geom.js';
 import { LandMask, M } from './mask.js';
-import { PLAY, MASK_BOUNDS, SPLAT_BOUNDS, RING } from './config.js';
+import { PLAY, MASK_BOUNDS, SPLAT_BOUNDS, RING, UBOSOT_DECK, CENTENNIAL_PODIUM as PD, ISLAND, WDC_TOWERS, stadiumPoly } from './config.js';
 import { SOLID, WATER as CWATER, GHOST } from '../collision.js';
 import { pointInPoly, distToSeg, polyBounds } from '../util.js';
 
@@ -14,7 +14,11 @@ export function buildMask(data) {
   const mask = new LandMask(B.x0, B.z0, B.x1, B.z1, 2);
   const L = data.landmarks;
   for (const b of data.buildings) mask.fillPoly([b.o, ...b.h], M.BUILDING);
-  for (const k of ['wdc', 'dining', 'centennial', 'khunyay', 'ubosot', 'sixty']) if (L[k]) mask.fillPoly([L[k].o], M.STRUCT);
+  for (const k of ['wdc', 'dining', 'khunyay', 'ubosot', 'sixty']) if (L[k]) mask.fillPoly([L[k].o], M.STRUCT);
+  mask.fillPoly([[[PD.x0, PD.z0], [PD.x1, PD.z0], [PD.x1, PD.z1], [PD.x0, PD.z1]]], M.STRUCT);
+  mask.fillPoly([stadiumPoly(UBOSOT_DECK, 24, 5)], M.STRUCT);
+  mask.fillCircle(ISLAND.x, ISLAND.z, ISLAND.r + 1.5, M.STRUCT);
+  for (const t of WDC_TOWERS) mask.fillPoly([[[t.x0, t.z0], [t.x1, t.z0], [t.x1, t.z1], [t.x0, t.z1]]], M.STRUCT);
   if (L.mongkol) mask.fillCircle(L.mongkol.c[0], L.mongkol.c[1], L.mongkol.r, M.STRUCT | M.PAVED);
   mask.fillCircle(0, 0, 124, M.STRUCT);
   mask.fillPoly([L.plaza.o], M.PLAZA | M.PAVED);
@@ -89,7 +93,9 @@ export function buildGround(ctx) {
     if (!pointInPoly((bb.x0 + bb.x1) / 2, (bb.z0 + bb.z1) / 2, PLAY)) continue;
     g.lineWidth = 5 * sc; path(b.o, true); g.stroke(); g.fill();
   }
-  for (const k of ['wdc', 'dining', 'centennial', 'ubosot']) { g.lineWidth = 14 * sc; path(L[k].o, true); g.stroke(); g.fill(); }
+  for (const k of ['wdc', 'dining']) { g.lineWidth = 14 * sc; path(L[k].o, true); g.stroke(); g.fill(); }
+  g.lineWidth = 16 * sc; path([[PD.x0, PD.z0], [PD.x1, PD.z0], [PD.x1, PD.z1], [PD.x0, PD.z1]], true); g.stroke(); g.fill();
+  g.lineWidth = 7 * sc; path(stadiumPoly(UBOSOT_DECK, 24), true); g.stroke(); g.fill();
   g.beginPath(); { const [x, y] = P(0, 0); g.arc(x, y, 135 * sc, 0, Math.PI * 2); } g.fill();
   g.beginPath(); { const [x, y] = P(L.mongkol.c[0], L.mongkol.c[1]); g.arc(x, y, (L.mongkol.r + 6) * sc, 0, Math.PI * 2); } g.fill();
   // roads

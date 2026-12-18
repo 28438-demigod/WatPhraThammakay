@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { walls, cap, pyramidRoof, merge, mesh } from './geom.js';
 import { SOLID, OPAQUE } from '../collision.js';
 import { polyBounds, polyArea, pointInPoly } from '../util.js';
-import { PLAY } from './config.js';
+import { PLAY, CENTENNIAL_PODIUM as PD, UBOSOT_DECK, WDC_TOWERS, stadiumDist } from './config.js';
 
 export function buildBuildings(ctx) {
   const { scene, col, T, data } = ctx;
@@ -20,6 +20,10 @@ export function buildBuildings(ctx) {
   for (const b of data.buildings) {
     const bb = polyBounds(b.o);
     const cx = (bb.x0 + bb.x1) / 2, cz = (bb.z0 + bb.z1) / 2;
+    // footprints that are part of a landmark modelled on its own
+    if (bb.x1 > PD.x0 && bb.x0 < PD.x1 && bb.z1 > PD.z0 && bb.z0 < PD.z1) continue;
+    if (stadiumDist(UBOSOT_DECK, cx, cz) < 5) continue;
+    if (WDC_TOWERS.some((t) => bb.x1 > t.x0 && bb.x0 < t.x1 && bb.z1 > t.z0 && bb.z0 < t.z1)) continue;
     const dist = Math.max(pb.x0 - cx, cx - pb.x1, pb.z0 - cz, cz - pb.z1, 0);
     if (dist > 700) continue;
     const area = Math.abs(polyArea(b.o));

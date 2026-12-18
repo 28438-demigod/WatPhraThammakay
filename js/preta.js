@@ -195,8 +195,10 @@ export class Preta {
     this.spotCooldown -= dt;
     const flash = game.flashlightOn;
     const dist = Math.hypot(player.pos.x - this.pos.x, player.pos.z - this.pos.z);
-    // meditation hides you, but not from something already within arm's reach
-    const sees = !game.safe && !(game.meditating && dist > 11) && this.canSee(player, flash && !game.meditating);
+    // meditation hides you, but not from a chaser already close behind you, nor from
+    // something that blunders within arm's reach while it searches
+    const hideR = this.state === 'chase' ? 11 : 4;
+    const sees = !game.safe && !(game.meditating && dist > hideR) && this.canSee(player, flash && !game.meditating);
     this.seesPlayer = sees;
     if (sees) { this.lastKnown.copy(player.pos); this.lostT = 0; }
     else this.lostT += dt;
@@ -235,7 +237,7 @@ export class Preta {
       case 'search': {
         this.fadeTarget = 1;
         if (!this.searchPt || this.stateT < dt * 1.5 || Math.hypot(this.searchPt[0] - this.pos.x, this.searchPt[1] - this.pos.z) < 2) {
-          const a = this.r() * Math.PI * 2, rr = 6 + this.r() * 18;
+          const a = this.r() * Math.PI * 2, rr = (game.meditating ? 9 : 6) + this.r() * 18;
           this.searchPt = [this.lastKnown.x + Math.sin(a) * rr, this.lastKnown.z + Math.cos(a) * rr];
         }
         this.moveToward(this.searchPt[0], this.searchPt[1], this.stalkSpeed * 1.4, dt);

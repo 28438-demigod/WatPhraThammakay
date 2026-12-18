@@ -89,8 +89,7 @@ export class Game {
     });
 
     // ---- plaques: the signboards can be read ----
-    const plaqueFor = ['temple', 'ubosot', 'khunyay', null, 'mongkol', 'wdc', 'cetiya', 'ring'];
-    this.plaques = (ctx.signs || []).map((s, i) => ({ id: plaqueFor[i], x: s.x, z: s.z })).filter((p) => p.id);
+    this.plaques = (ctx.signs || []).filter((s) => s.plaque).map((s) => ({ id: s.plaque, x: s.x, z: s.z }));
 
     // ---- the pouring altar on the white Dhamma ring ----
     const altar = new THREE.Group();

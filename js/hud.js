@@ -1,7 +1,9 @@
 // DOM heads-up display: objective, compass, phone (clock, battery, messages), inventory,
 // prompts, subtitles, plaques, the phone map of the real temple grounds, and all screens.
 import { S, PLAQUES } from './strings.js';
-import { PLAY } from './world/config.js';
+import { PLAY, UBOSOT_DECK, CENTENNIAL_PODIUM, ISLAND, stadiumPoly } from './world/config.js';
+import { DINING_ROUND } from './world/dining.js';
+import { SCULPTURE } from './world/plaza.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -28,7 +30,8 @@ const MAP_LABELS = [
   { k: 'mongkol', th: 'มหาวิหารพระมงคลเทพมุนี', en: 'Phramongkolthepmuni Hall', at: [6, 1585] },
   { k: 'khunyay', th: 'มหาวิหารคุณยายอาจารย์ฯ', en: 'Khun Yay Memorial Hall', at: [1206, 1172] },
   { k: 'ubosot', th: 'อุโบสถ', en: 'Ubosot', at: [1383, 1302] },
-  { k: 'dining', th: 'หอฉันคุณยายอาจารย์ฯ', en: 'Dining hall (start)', at: [705, 1400] },
+  { k: 'dining', th: 'หอฉันคุณยายอาจารย์ฯ', en: 'Dining hall (start)', at: [719, 1380] },
+  { k: 'centennial', th: 'อาคาร 100 ปีฯ', en: 'Centennial Building', at: [941, 1566] },
   { th: 'ประตู 5', en: 'Gate 5', at: [606, 1590], small: true },
   { th: 'ประตู 7', en: 'Gate 7', at: [8, 1790], small: true },
   { th: 'คอร์ 11', en: 'Core 11', at: [-425, -212], small: true },
@@ -222,9 +225,25 @@ export class HUD {
     g.fillStyle = '#26251f'; fillRings(L.plaza.o, L.plaza.h || []);
     g.fillStyle = '#3a3830'; fillRings(L.ring.o, L.ring.h || []);
     g.fillStyle = '#2b3039'; for (const b of data.buildings) fillRings(b.o, b.h);
+    const disc = (x, z, r, fill) => { g.beginPath(); g.arc(X(x), Z(z), r * s, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); };
+    // platforms the buildings stand on: the ubosot's balustraded deck, the centennial podium, the island
+    g.fillStyle = '#3a3830'; poly(stadiumPoly(UBOSOT_DECK, 32)); g.fill();
+    { const P = CENTENNIAL_PODIUM; g.fillStyle = '#353228'; g.fillRect(X(P.x0), Z(P.z0), (P.x1 - P.x0) * s, (P.z1 - P.z0) * s); }
+    disc(ISLAND.x, ISLAND.z, ISLAND.r, '#2e5a5a');
     g.fillStyle = '#4b4232'; g.strokeStyle = '#8a6a2c'; g.lineWidth = 1;
-    for (const k of ['wdc', 'khunyay', 'ubosot', 'dining', 'centennial', 'sixty']) if (L[k]) { fillRings(L[k].o, L[k].h || []); poly(L[k].o); g.stroke(); }
-    if (L.mongkol) { g.beginPath(); g.arc(X(L.mongkol.c[0]), Z(L.mongkol.c[1]), L.mongkol.r * s, 0, Math.PI * 2); g.fillStyle = '#3c3628'; g.fill(); g.beginPath(); g.arc(X(L.mongkol.c[0]), Z(L.mongkol.c[1]), 20 * s, 0, Math.PI * 2); g.fillStyle = '#b8902f'; g.fill(); }
+    for (const k of ['wdc', 'khunyay', 'ubosot', 'dining', 'sixty']) if (L[k]) { fillRings(L[k].o, L[k].h || []); poly(L[k].o); g.stroke(); }
+    // the WDC's central barrel vault
+    g.fillStyle = '#5b5a55'; g.fillRect(X(-75.6), Z(680), 150.8 * s, 584 * s);
+    // the 100-year building's sphere on its podium
+    if (L.centennial) disc(L.centennial.c[0], L.centennial.c[1], L.centennial.r, '#7d8a96');
+    // Khun Yay's glass pyramid
+    if (L.khunyay) { const [cx, cz] = L.khunyay.c; const hx = []; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; hx.push([cx + 17 * Math.cos(a), cz + 17 * Math.sin(a)]); } g.fillStyle = '#c7a066'; poly(hx); g.fill(); }
+    disc(ISLAND.x, ISLAND.z, 5, '#d9a441');
+    // Mongkol memorial hall: meditation platform, round hall, gold saucer and dome
+    if (L.mongkol) { const [mx, mz] = L.mongkol.c; disc(mx, mz, L.mongkol.r, '#3c3628'); disc(mx, mz, 54, '#cfccc2'); disc(mx, mz, 27, '#b8902f'); disc(mx, mz, 10.5, '#e0b04c'); }
+    // dining hall: terracotta ring, gold band, white stepped centre
+    { const D = DINING_ROUND; disc(D.x, D.z, 61.4, '#8a4a30'); disc(D.x, D.z, 45.5, '#c9a040'); disc(D.x, D.z, 42, '#5d6052'); disc(D.x, D.z, 30, '#d8d5cc'); }
+    disc(SCULPTURE.x, SCULPTURE.z, 3, '#c8ccd0');
     // the cetiya: steps, white ring, gold dome
     for (const [r, c] of [[123, '#6d6a62'], [96, '#d8d4c8'], [80, '#a77c22'], [54, '#d9a441']]) { g.beginPath(); g.arc(X(0), Z(0), r * s, 0, Math.PI * 2); g.fillStyle = c; g.fill(); }
     // play boundary
