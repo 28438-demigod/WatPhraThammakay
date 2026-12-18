@@ -139,6 +139,7 @@ async function boot() {
     else if (n === 'pause') hud.screen('pause', { ...opts, isFS: fsOn(), lockFailed });
   };
   hud.onAction = (act, v) => {
+    audio.resume(); // every button press is a tap or click, which lets the browser play sound again
     switch (act) {
       case 'start': enterFS(); audio.start(); audio.setVolume(opts.volume); introN = 1; hud.screen('intro', { n: 1, cls: 'solid' }); break;
       case 'introNext':
@@ -178,7 +179,15 @@ async function boot() {
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && game.state === 'pause' && !input.locked) { /* Esc again in pause does nothing */ } });
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); checkOrientation(); });
   screen.orientation?.addEventListener?.('change', checkOrientation);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) game.pause(); });
+  // leaving the game (another app, home screen, screen locked, another window): pause and go quiet;
+  // the sound comes back when the player returns
+  const quiet = () => { audio.suspend(); if (game.state === 'play') game.pause(); };
+  const back = () => { if (!document.hidden) audio.resume(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); else if (document.hasFocus()) back(); });
+  addEventListener('pagehide', quiet);
+  addEventListener('blur', quiet);
+  addEventListener('focus', back);
+  addEventListener('pageshow', () => { if (document.hasFocus()) back(); });
 
   // ---------------- frame loop ----------------
   let last = performance.now(), t = 0;

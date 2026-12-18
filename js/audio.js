@@ -5,7 +5,7 @@ export class Audio {
     this.ok = false;
   }
   start() {
-    if (this.ok) { this.ctx.resume?.(); return; }
+    if (this.ok) { this.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     const c = (this.ctx = new AC());
@@ -26,6 +26,9 @@ export class Audio {
     this.amb.gain.setTargetAtTime(1, c.currentTime, 2);
   }
   setVolume(v) { if (this.ok) this.master.gain.value = v; }
+  // silence everything while the page is in the background (another app, screen locked, tab hidden)
+  suspend() { if (this.ok && this.ctx.state === 'running') { try { this.ctx.suspend().catch(() => {}); } catch (e) {} } }
+  resume() { if (this.ok && this.ctx.state !== 'running' && this.ctx.state !== 'closed') { try { this.ctx.resume().catch(() => {}); } catch (e) {} } }
   impulse(sec, decay) {
     const c = this.ctx, n = c.sampleRate * sec, b = c.createBuffer(2, n, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay); }
