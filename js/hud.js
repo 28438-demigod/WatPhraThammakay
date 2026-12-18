@@ -14,6 +14,7 @@ export const ICONS = {
   lotus: `<svg viewBox="0 0 32 32"><path ${G} d="M16 26c-5-3-7-8-6-14 3 2 5 5 6 9 1-4 3-7 6-9 1 6-1 11-6 14z"/><path ${G} d="M16 21c-2-4-2-9 0-14 2 5 2 10 0 14z"/><path ${G} d="M10 16c-3-1-5-1-7 0 2 5 7 9 13 10M22 16c3-1 5-1 7 0-2 5-7 9-13 10"/></svg>`,
   incense: `<svg viewBox="0 0 32 32"><path ${G} d="M12 29V12M16 29V10M20 29V12"/><path ${G} d="M12 9c-2-2 1-3-1-6M16 7c-2-2 1-3-1-5M20 9c2-2-1-3 1-6" opacity=".6"/><path ${G} d="M9 29h14"/></svg>`,
   candle: `<svg viewBox="0 0 32 32"><path ${G} d="M12 13h8v15h-8z"/><path ${G} d="M16 13v-2"/><path stroke="none" fill="#d9a441" d="M16 3c2 3 3 5 0 8-3-3-2-5 0-8z"/></svg>`,
+  chat: `<svg viewBox="0 0 32 32"><path ${G} d="M7 7h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H14l-6 5v-5H7a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z"/><path ${G} d="M10 13h12M10 17h8" opacity=".7"/></svg>`,
   water: `<svg viewBox="0 0 32 32"><path ${G} d="M11 28h10c3-2 4-6 2-10l-2-3V9h1V7h-12v2h1v6l-2 3c-2 4-1 8 2 10z"/><path ${G} d="M22 17l6-4"/><path ${G} d="M8 20c3 1 13 1 16 0" opacity=".5"/></svg>`,
 };
 const ORDER = ['lotus', 'incense', 'candle', 'water'];
@@ -43,7 +44,9 @@ export class HUD {
     this.setLang(this.lang);
     this.onAction = () => {};
     this.log = [];
+    this.unread = 0;
     this.toastEls = [];
+    this.isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
     this.subT = 0; this.warnT = 0;
     this.screenName = null;
     // inventory slots
@@ -68,6 +71,13 @@ export class HUD {
     $('screen').addEventListener('input', (e) => { if (e.target.dataset.act) this.onAction(e.target.dataset.act, e.target.value, e.target); });
     $('plaque').addEventListener('click', () => this.onAction('closePlaque'));
     $('map').addEventListener('click', () => this.onAction('closeMap'));
+    // phone: a notification or the message icon opens it; the close button or a tap outside closes it
+    $('msg-btn').insertAdjacentHTML('afterbegin', ICONS.chat);
+    $('msg-btn').addEventListener('click', (e) => { e.stopPropagation(); this.onAction('phone'); });
+    $('toasts').addEventListener('click', (e) => { if (e.target.closest('.notif')) this.onAction('phone'); });
+    $('phone').addEventListener('click', (e) => { if (e.target.closest('.close') || !e.target.closest('.device')) this.onAction('closePhone'); });
+    // the mouse wheel still scrolls the messages while the pointer is locked
+    addEventListener('wheel', (e) => { if (this.phoneOpen && !e.target.closest?.('#phone-msgs')) $('phone-msgs').scrollTop += e.deltaY; }, { passive: true });
     this.touchSetup();
   }
   setLang(l) {
@@ -77,8 +87,7 @@ export class HUD {
     try { localStorage.setItem('preta.lang', l); } catch (e) {}
   }
   touchSetup() {
-    const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-    if (!isTouch) return;
+    if (!this.isTouch) return;
     $('touch').classList.remove('hidden');
     for (const b of $('touch').querySelectorAll('button')) {
       const k = b.dataset.k, toggle = k === 'ShiftLeft';
@@ -103,6 +112,7 @@ export class HUD {
   inventory(has) { for (const el of $('inventory').children) el.classList.toggle('have', !!has[el.dataset.k]); }
   clock(str, battery) {
     $('clock').textContent = str;
+    if (this.phoneOpen) { const d = $('phone'); d.querySelector('.pclock').textContent = str; d.querySelector('.pbatt').textContent = Math.max(0, Math.round(battery)) + '%'; }
     const b = $('batt');
     b.querySelector('b').textContent = Math.max(0, Math.round(battery)) + '%';
     b.querySelector('i').style.setProperty('--lvl', Math.max(0, battery) * 0.92 + '%');
@@ -147,14 +157,21 @@ export class HUD {
   }
   warn(o, dur = 2.5) { const w = $('warn'); w.innerHTML = bi(o, 'div'); w.classList.add('on'); this.warnT = dur; }
   subtitle(o, dur = 5) { const s = $('subtitle'); s.innerHTML = bi(o, 'div'); s.classList.add('on'); this.subT = dur; }
+  // a new phone message: kept in the log, announced only by a banner; the text is read on the phone
   message(from, o, time, cls = '') {
-    const html = `<div class="toast ${cls}"><header><b>${inl(from)}</b><span>${esc(time)}</span></header><div class="bubble">${bi(o, 'div')}</div></div>`;
-    this.log.push(html);
-    const box = $('toasts');
-    box.insertAdjacentHTML('afterbegin', html);
-    const el = box.firstElementChild;
-    this.toastEls.push({ el, t: 11 + o.th.length * 0.05 });
-    while (box.children.length > 3) box.lastElementChild.remove();
+    this.log.push({ from, o, time, cls });
+    this.setUnread(this.unread + 1);
+    const n = this.unread;
+    $('toasts').innerHTML = `<div class="notif ${cls}"><i class="ico">${ICONS.chat}${n > 1 ? `<em>${n}</em>` : ''}</i><div class="txt"><header><b>${inl(from)}</b><span>${esc(time)}</span></header>${bi(this.isTouch ? S.notif.tap : S.notif.key, 'div')}</div></div>`;
+    this.toastEls = [{ el: $('toasts').firstElementChild, t: 7 }];
+    if (this.isTouch) try { navigator.vibrate?.(70); } catch (e) {}
+  }
+  setUnread(n) {
+    this.unread = n;
+    const u = $('unread');
+    u.textContent = n;
+    u.classList.toggle('hidden', !n);
+    $('msg-btn').classList.toggle('new', n > 0);
   }
   update(dt) {
     // on-screen move stick where the left thumb is
@@ -255,12 +272,37 @@ export class HUD {
   openMap(open) {
     $('map').classList.toggle('hidden', !open);
     if (open) {
+      this.openPhone(false);
       $('map-side').innerHTML = `<h3>${inl({ th: 'แผนที่วัด', en: 'Temple map' })}</h3>
-        <div class="legend"><i style="background:#fff"></i>${inl({ th: 'คุณ', en: 'You' })}<br><i style="background:#d9a441"></i>${inl({ th: 'เครื่องสักการะ / จุดหมาย', en: 'Offering / goal' })}<br><i style="background:#8fd0ff"></i>${inl({ th: 'พาวเวอร์แบงก์', en: 'Power bank' })}<br>${inl({ th: 'M หรือคลิกเพื่อปิด', en: 'M or click to close' })}</div>
-        <h3>${inl({ th: 'ข้อความ', en: 'Messages' })}</h3><div class="log">${this.log.slice().reverse().join('')}</div>`;
+        <div class="legend"><i style="background:#fff"></i>${inl({ th: 'คุณ', en: 'You' })}<br><i style="background:#d9a441"></i>${inl({ th: 'เครื่องสักการะ / จุดหมาย', en: 'Offering / goal' })}<br><i style="background:#8fd0ff"></i>${inl({ th: 'พาวเวอร์แบงก์', en: 'Power bank' })}<br>${inl({ th: 'M หรือคลิกเพื่อปิด', en: 'M or click to close' })}</div>`;
     }
   }
   get mapOpen() { return !$('map').classList.contains('hidden'); }
+
+  // ---------------- phone: the message thread ----------------
+  openPhone(open) {
+    const ph = $('phone');
+    ph.classList.toggle('hidden', !open);
+    if (!open) return;
+    $('map').classList.add('hidden'); $('plaque').classList.add('hidden');
+    $('toasts').innerHTML = ''; this.toastEls = [];
+    ph.querySelector('.who').innerHTML = `<b>${inl(S.grandma)}</b><small>${inl(S.notif.seen)}</small>`;
+    ph.querySelector('.pclock').textContent = $('clock').textContent;
+    ph.querySelector('.pbatt').textContent = $('batt').querySelector('b').textContent;
+    const first = this.log.length - this.unread;
+    let h = '';
+    this.log.forEach((m, i) => {
+      if (this.unread && i === first) h += `<div class="divider">${inl(S.notif.unread)}</div>`;
+      if (typeof m === 'string') { h += m; return; } // saves from older versions kept the bubble HTML
+      h += `<div class="msg ${m.cls}">${m.from !== S.grandma && m.from.th !== S.grandma.th ? `<b>${inl(m.from)}</b>` : ''}<div class="bubble">${bi(m.o, 'div')}</div><time>${esc(m.time)}</time></div>`;
+    });
+    const box = $('phone-msgs');
+    box.innerHTML = h || `<p class="empty">${inl(S.notif.empty)}</p>`;
+    ph.querySelector('footer').innerHTML = `<button class="close" type="button">${inl(S.notif.close)}</button><span class="kbhint">${inl(S.notif.closeKey)}</span>`;
+    const div = box.querySelector('.divider');
+    box.scrollTop = div ? div.offsetTop - box.offsetTop - 10 : box.scrollHeight;
+  }
+  get phoneOpen() { return !$('phone').classList.contains('hidden'); }
 
   // ---------------- screens ----------------
   fade(v, white = false, sec = 1.2) { const f = $('fade'); f.style.transition = `opacity ${sec}s`; f.classList.toggle('white', white); f.style.opacity = v; }

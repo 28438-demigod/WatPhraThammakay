@@ -137,6 +137,7 @@ export class Game {
     this.known = { lotus: false, incense: false, candle: false, water: false };
     this.clock = CLOCK0; this.battery = 64; this.deaths = 0; this.dist = 0;
     this.flags = {};
+    this.unread = []; this.hud.setUnread(0); this.hud.openPhone(false);
     this.playT = 0;
     this.ritual = { phase: 0, start: 0, progress: 0, theta: 0, stopT: 0, pourT: 0, endT: 0 };
     this.fear = 0; this.medT = 0; this.meditating = false; this.safe = false; this.inLight = false;
@@ -155,7 +156,7 @@ export class Game {
   itemCount() { return ITEMS.filter((k) => this.has[k]).length; }
   save() {
     const p = this.player;
-    this.checkpoint = { has: { ...this.has }, known: { ...this.known }, x: p.pos.x, z: p.pos.z, yaw: p.yaw, clock: this.clock, battery: Math.max(this.battery, 25), flags: { ...this.flags }, banks: this.banks.map((b) => b.taken), deaths: this.deaths, dist: this.dist, log: this.hud.log.slice() };
+    this.checkpoint = { has: { ...this.has }, known: { ...this.known }, x: p.pos.x, z: p.pos.z, yaw: p.yaw, clock: this.clock, battery: Math.max(this.battery, 25), flags: { ...this.flags }, banks: this.banks.map((b) => b.taken), deaths: this.deaths, dist: this.dist, log: this.hud.log.slice(), unread: this.unread.slice() };
     try { localStorage.setItem('preta.save', JSON.stringify(this.checkpoint)); } catch (e) {}
   }
   static loadSaved() { try { const s = JSON.parse(localStorage.getItem('preta.save') || 'null'); if (s && s.has) return s; } catch (e) {} return Game.hotSave || null; }
@@ -166,6 +167,10 @@ export class Game {
     cp.banks?.forEach((t, i) => { if (t) { this.banks[i].taken = true; this.banks[i].obj.visible = false; } });
     for (const k of ITEMS) this.items[k].obj.visible = !this.has[k];
     if (cp.log) this.hud.log = cp.log.slice();
+    // unread messages stay unread; saves from before the phone counted everything as read
+    if (cp.unread) this.unread = cp.unread.slice();
+    else for (const k of Object.keys(this.flags)) if (/^m\d+$/.test(k)) this.flags['read_' + k] = true;
+    this.hud.setUnread(this.unread.length);
     this.player.place(cp.x, cp.z, cp.yaw);
     this.checkpoint = cp;
     this.playT = 100; this.wake = 1;
@@ -206,7 +211,7 @@ export class Game {
     if (this.state !== 'play') return;
     this.state = 'pause';
     this.input.enabled = false;
-    this.hud.openMap(false); this.hud.plaque(null);
+    this.hud.openMap(false); this.hud.plaque(null); this.hud.openPhone(false);
     this.hud.setPlaying(false);
     this.hud.screen('pause', { ...this.opts, isFS: !!(document.fullscreenElement || document.webkitFullscreenElement) });
   }
@@ -221,7 +226,7 @@ export class Game {
     this.state = 'dead';
     this.deaths++;
     this.input.enabled = false; this.input.unlock();
-    this.hud.setPlaying(false);
+    this.hud.setPlaying(false); this.hud.openPhone(false);
     this.hud.screen('dead', { cls: 'solid' });
     this.hud.fade(0, false, 0.4);
   }
@@ -236,7 +241,7 @@ export class Game {
     this.state = 'title';
     this.input.enabled = false; this.input.unlock();
     this.hud.setPlaying(false);
-    this.hud.openMap(false); this.hud.plaque(null);
+    this.hud.openMap(false); this.hud.plaque(null); this.hud.openPhone(false);
     this.resetRun();
     this.candles.show(true);
     this.post.u.uWhite.value = 0;
@@ -244,9 +249,25 @@ export class Game {
     this.hud.screen('title', { ...this.opts, hasSave: !!Game.loadSaved() });
   }
 
+  // a message arrives: only a notification; what it says counts once the player reads it
   message(id, from = S.grandma, cls = '') {
+    if (id === 'm9') this.ritual.m9time = fmt(this.clock);
+    this.unread.push(id);
     this.hud.message(from, S.msgs[id], fmt(this.clock), cls);
     this.audio.ping();
+  }
+  openPhone(open) {
+    if (!open) { this.hud.openPhone(false); return; }
+    this.hud.openPhone(true);
+    const ids = this.unread; this.unread = [];
+    this.hud.setUnread(0);
+    for (const id of ids) this.onRead(id);
+  }
+  onRead(id) {
+    this.flags['read_' + id] = true;
+    if (id === 'm4') this.known.lotus = this.known.water = true;
+    if (id === 'm5') this.known.incense = this.known.candle = true;
+    this.updateObjective();
   }
   updateObjective() {
     const n = this.itemCount();
@@ -255,7 +276,7 @@ export class Game {
     else if (R.phase === 2) this.hud.objective(S.obj.pour);
     else if (R.phase >= 3) this.hud.objective({ th: 'อุทิศส่วนกุศล', en: 'Dedicate the merit' });
     else if (n === 4) this.hud.objective(S.obj.go);
-    else if (this.flags.m3) this.hud.objective(S.obj.find, ITEMS.map((k) => ({ ...S.items[k], done: this.has[k] })));
+    else if (this.flags.read_m3 || n > 0) this.hud.objective(S.obj.find, ITEMS.map((k) => ({ ...S.items[k], done: this.has[k] })));
     else this.hud.objective({ th: 'ตามหายาย', en: 'Find Grandma' });
     this.hud.inventory(this.has);
   }
@@ -270,18 +291,20 @@ export class Game {
 
     // ---- toggles ----
     if (inp.hit('Escape', 'KeyP')) {
-      if (hud.mapOpen) hud.openMap(false); else if (hud.plaqueOpen) hud.plaque(null); else { this.pause(); return; }
+      if (hud.phoneOpen) this.openPhone(false); else if (hud.mapOpen) hud.openMap(false); else if (hud.plaqueOpen) hud.plaque(null); else { this.pause(); return; }
     }
     if (inp.hit('KeyM', 'Tab') && !this.caught) hud.openMap(!hud.mapOpen);
+    if (inp.hit('KeyT') && !this.caught) this.openPhone(!hud.phoneOpen);
     if (hud.plaqueOpen && inp.hit('KeyE', 'Space', 'Mouse0')) { hud.plaque(null); inp.pressed.delete('KeyE'); }
     else if (hud.mapOpen && inp.hit('Mouse0')) hud.openMap(false);
+    else if (hud.phoneOpen && inp.hit('Mouse0')) this.openPhone(false);
     if (inp.hit('KeyF') && !this.caught) {
       if (this.battery > 0) { this.flashlightOn = !this.flashlightOn; this.audio.click?.(); }
       else hud.warn({ th: 'แบตหมด', en: 'Battery is dead' });
     }
 
     // ---- meditation (hold Q) ----
-    const wantMed = inp.down('KeyQ', 'KeyC') && !this.caught && this.ritual.phase !== 2 && !hud.mapOpen;
+    const wantMed = inp.down('KeyQ', 'KeyC') && !this.caught && this.ritual.phase !== 2 && !hud.mapOpen && !hud.phoneOpen;
     const wasMed = this.meditating;
     this.medT = clamp(this.medT + (wantMed ? dt / 1.3 : -dt / 0.45), 0, 1);
     this.meditating = this.medT > 0.65;
@@ -290,7 +313,7 @@ export class Game {
 
     // ---- wake-up (first seconds) ----
     this.wake = Math.min(1, this.wake + dt / 4.5);
-    P.frozen = this.wake < 0.7 || this.medT > 0.05 || hud.mapOpen || hud.plaqueOpen || !!this.caught || this.ritual.pouring || this.ritual.phase >= 3;
+    P.frozen = this.wake < 0.7 || this.medT > 0.05 || hud.mapOpen || hud.phoneOpen || hud.plaqueOpen || !!this.caught || this.ritual.pouring || this.ritual.phase >= 3;
     P.update(dt);
     this.dist += P.moved;
     P.eye = lerp(0.35, 1.62, clamp((this.wake - 0.25) / 0.6, 0, 1)) - this.medT * 0.68;
@@ -298,7 +321,7 @@ export class Game {
 
     // ---- clock and phone battery ----
     this.clock += (dt * CLOCK_RATE) / 60;
-    const drain = this.flashlightOn ? 1 / 12 : hud.mapOpen ? 1 / 25 : 1 / 70;
+    const drain = this.flashlightOn ? 1 / 12 : hud.mapOpen || hud.phoneOpen ? 1 / 25 : 1 / 70;
     this.battery = Math.max(0, this.battery - dt * drain);
     if (this.battery <= 0 && this.flashlightOn) { this.flashlightOn = false; hud.warn({ th: 'แบตหมด — ไฟฉายดับ', en: 'Battery dead — the light is gone' }); }
     if (this.clock >= CLOCK_END && this.ritual.phase < 3) { this.ending(false); return; }
@@ -336,7 +359,7 @@ export class Game {
     hud.stamina(P.stamina, P.exhausted, P.stamina < 0.98);
     if (hud.mapOpen) {
       const mk = this.targets().map((m) => ({ ...m }));
-      for (const b of this.banks) if (!b.taken && this.flags.m3) mk.push({ x: b.pos.x, z: b.pos.z, color: '#8fd0ff' });
+      for (const b of this.banks) if (!b.taken && this.flags.read_m3) mk.push({ x: b.pos.x, z: b.pos.z, color: '#8fd0ff' });
       hud.drawMap(P, mk);
     }
   }
@@ -354,9 +377,9 @@ export class Game {
     const at = (key, cond, fn) => { if (!F[key] && cond) { F[key] = true; fn(); } };
     at('m1', T > 4.5, () => this.message('m1'));
     at('m2', T > 15, () => this.message('m2'));
-    at('m3', T > 27, () => { this.message('m3'); this.updateObjective(); });
-    at('m4', T > 41, () => { this.message('m4'); this.known.lotus = this.known.water = true; });
-    at('m5', T > 54, () => { this.message('m5'); this.known.incense = this.known.candle = true; });
+    at('m3', T > 27, () => this.message('m3'));
+    at('m4', T > 41, () => this.message('m4'));
+    at('m5', T > 54, () => this.message('m5'));
     // stepping out of the dining hall: a lamp outside bursts
     const dd = Math.hypot(P.pos.x - 715, P.pos.z - 1460);
     at('burst', (dd > 52 && T > 8) || T > 80, () => {
@@ -417,7 +440,7 @@ export class Game {
   interact(dt) {
     const P = this.player, hud = this.hud, inp = this.input;
     this.ritual.pouring = false;
-    if (hud.mapOpen || hud.plaqueOpen || this.caught || this.ritual.phase >= 3) { hud.prompt(null); return; }
+    if (hud.mapOpen || hud.phoneOpen || hud.plaqueOpen || this.caught || this.ritual.phase >= 3) { hud.prompt(null); return; }
     const fwd = P.forward(this._fv || (this._fv = new THREE.Vector3()));
     const eye = new THREE.Vector3(P.pos.x, P.y + P.eye, P.pos.z);
     let best = null, bd = 1e9;
@@ -485,7 +508,7 @@ export class Game {
     this.flashlightOn = true;
     this.audio.scream();
     this.hud.prompt(null);
-    this.hud.openMap(false);
+    this.hud.openMap(false); this.hud.openPhone(false);
     p.setState('scripted'); p.scriptFade = 1; p.scriptLook = true; p.scriptTarget = null;
   }
   updateCaught(dt) {
@@ -620,9 +643,10 @@ export class Game {
     this.state = 'end';
     this.input.enabled = false; this.input.unlock();
     this.hud.setPlaying(false);
-    this.hud.openMap(false);
+    this.hud.openMap(false); this.hud.openPhone(false);
     if (!good) this.setDawn(0.8);
-    const phone = good ? this.hud.messageHTML(S.mom, S.msgs.m10, fmt(this.clock + 3), 'mom') : '';
+    // the phone at the end: Grandma's last message, then the one from Mom
+    const phone = good ? this.hud.messageHTML(S.grandma, S.msgs.m9, this.ritual.m9time || fmt(this.clock - 2)) + this.hud.messageHTML(S.mom, S.msgs.m10, fmt(this.clock + 3), 'mom') : '';
     try { localStorage.removeItem('preta.save'); } catch (e) {}
     setTimeout(() => {
       this.hud.fade(0, false, 2);

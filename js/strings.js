@@ -35,6 +35,16 @@ export const S = {
     m10: { th: 'ลูกอยู่ไหน! ยายเสียแล้วนะ... ที่โรงพยาบาล ตอนตีสองสิบสาม', en: 'Where are you?! Grandma passed away... at the hospital, at 2:13 this morning.' },
     dawnSoon: { th: 'ฟ้าใกล้สางแล้ว รีบหน่อยลูก', en: 'Dawn is coming. Hurry.' },
   },
+  // phone notifications: only a banner; the player opens the phone to read
+  notif: {
+    key: { th: 'ข้อความใหม่ · กด T เพื่ออ่าน', en: 'New message · press T to read' },
+    tap: { th: 'ข้อความใหม่ · แตะเพื่ออ่าน', en: 'New message · tap to read' },
+    unread: { th: 'ยังไม่ได้อ่าน', en: 'Unread' },
+    empty: { th: 'ยังไม่มีข้อความ', en: 'No messages yet' },
+    seen: { th: 'ใช้งานล่าสุด 02:13', en: 'last seen 02:13' },
+    close: { th: 'ปิด', en: 'Close' },
+    closeKey: { th: 'กด T หรือคลิกเพื่อปิด', en: 'T or click to close' },
+  },
 
   items: {
     lotus: { th: 'ดอกบัว', en: 'Lotus' },
@@ -78,13 +88,13 @@ export const S = {
     en: 'A work of fiction inspired by Thai folk belief about pretas and the Sat Thai festival. The setting is modelled on the real map of Wat Phra Dhammakaya, an active place of worship; no disrespect is intended to the religion, the temple or anyone connected with it. If you visit, dress modestly and be respectful.',
   },
   controlsTouch: {
-    th: 'นิ้วซ้าย: เดิน · นิ้วขวา: ลากเพื่อมอง · ปุ่มขวาล่าง: หยิบ (E) · สมาธิ (กดค้าง) · ไฟฉาย · วิ่ง · แผนที่ · หยุด',
-    en: 'Left thumb: walk · right thumb: drag to look · buttons: take (E) · meditate (hold) · flashlight · run · map · pause',
+    th: 'นิ้วซ้าย: เดิน · นิ้วขวา: ลากเพื่อมอง · ปุ่มขวาล่าง: หยิบ (E) · สมาธิ (กดค้าง) · ไฟฉาย · วิ่ง · แผนที่ · หยุด · แตะแจ้งเตือนหรือไอคอนข้อความมุมขวาบนเพื่ออ่านข้อความ',
+    en: 'Left thumb: walk · right thumb: drag to look · buttons: take (E) · meditate (hold) · flashlight · run · map · pause · tap a notification or the message icon (top right) to read messages',
   },
   rotate: { th: 'หมุนโทรศัพท์เป็นแนวนอนเพื่อเล่น', en: 'Turn your phone sideways to play' },
   controls: {
-    th: 'WASD เดิน · เมาส์ มอง · Shift วิ่ง · F ไฟฉาย · E หยิบ/อ่าน · Q (ค้าง) นั่งสมาธิ · M แผนที่ · Esc หยุด',
-    en: 'WASD move · Mouse look · Shift run · F flashlight · E take/read · Q (hold) meditate · M map · Esc pause',
+    th: 'WASD เดิน · เมาส์ มอง · Shift วิ่ง · F ไฟฉาย · E หยิบ/อ่าน · Q (ค้าง) นั่งสมาธิ · T อ่านข้อความ · M แผนที่ · Esc หยุด',
+    en: 'WASD move · Mouse look · Shift run · F flashlight · E take/read · Q (hold) meditate · T read messages · M map · Esc pause',
   },
 };
 

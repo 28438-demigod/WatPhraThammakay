@@ -20,7 +20,7 @@
 <div id="hud" class="hidden">
   <div id="objective"></div>
   <div id="compass"><div id="compass-strip"></div><div id="compass-tick"></div></div>
-  <div id="phone-mini"><span id="clock"></span><span id="batt"><i></i><b></b></span></div>
+  <div id="phone-mini"><span id="msg-btn" role="button" aria-label="ข้อความ · Messages"><b id="unread" class="hidden"></b></span><span id="clock"></span><span id="batt"><i></i><b></b></span></div>
   <div id="inventory"></div>
   <div id="crosshair"></div>
   <div id="prompt" class="hidden"><span class="key">E</span><span class="txt"></span><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"></circle></svg></div>
@@ -40,6 +40,12 @@
 </div>
 
 <div id="plaque" class="overlay hidden"><div class="card"><div class="body"></div><div class="hint"></div></div></div>
+<div id="phone" class="overlay hidden"><div class="device">
+  <div class="bar"><span class="pclock"></span><span class="pbatt"></span></div>
+  <header><div class="ava">ย</div><div class="who"></div></header>
+  <div class="msgs" id="phone-msgs"></div>
+  <footer></footer>
+</div></div>
 <div id="map" class="overlay hidden"><div class="mapwrap"><canvas id="mapc"></canvas></div><aside id="map-side"></aside></div>
 <div id="screen" class="overlay"></div>
 <div id="fade"></div>

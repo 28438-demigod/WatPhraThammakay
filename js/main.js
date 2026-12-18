@@ -159,6 +159,8 @@ async function boot() {
       case 'retry': enterFS(); audio.start(); tryLock(); game.retry(); break;
       case 'closePlaque': hud.plaque(null); break;
       case 'closeMap': hud.openMap(false); break;
+      case 'phone': if (game.state === 'play' && !game.caught) game.openPhone(!hud.phoneOpen); break;
+      case 'closePhone': game.openPhone(false); break;
     }
   };
   // the intro advances on any click

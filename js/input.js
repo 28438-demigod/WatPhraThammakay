@@ -22,7 +22,8 @@ export class Input {
     addEventListener('mousemove', (e) => {
       if (this.locked || (this.enabled && (e.buttons & 1))) { this.mdx += e.movementX; this.mdy += e.movementY; }
     });
-    addEventListener('mousedown', (e) => { if (this.locked) this.pressed.add('Mouse' + e.button); });
+    // clicks count only on the game view (not on HUD buttons, notifications or the phone)
+    addEventListener('mousedown', (e) => { if (this.locked && e.target === el) this.pressed.add('Mouse' + e.button); });
     // touch: left half = move stick, right half = look
     el.addEventListener('touchstart', (e) => {
       this.touch.active = true;
