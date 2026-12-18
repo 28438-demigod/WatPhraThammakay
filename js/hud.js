@@ -99,10 +99,25 @@ export class HUD {
   touchSetup() {
     if (!this.isTouch) return;
     $('touch').classList.remove('hidden');
+    // A tap on these buttons acts on pointerdown. The browser then also turns the same tap into a
+    // click wherever the finger is when it lifts, and by then the button may have opened the
+    // explore page, the map, a plaque or the pause screen right under it: that click would press
+    // whatever is there (a warp, a point on the map, close). Cancel the tap's click, and swallow
+    // one that still arrives soon after, unless a new touch began somewhere else in between.
+    this.ghost = 0;
+    addEventListener('pointerdown', (e) => { if (!e.target.closest?.('#touch')) this.ghost = 0; }, true);
+    addEventListener('click', (e) => {
+      if (this.ghost && performance.now() - this.ghost < 1000 && !e.target.closest?.('#touch')) {
+        e.stopImmediatePropagation(); e.preventDefault();
+      }
+      this.ghost = 0;
+    }, true);
     for (const b of $('touch').querySelectorAll('button')) {
       const k = b.dataset.k, toggle = k === 'ShiftLeft';
+      for (const ev of ['touchstart', 'touchend']) b.addEventListener(ev, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
       b.addEventListener('pointerdown', (e) => {
         e.preventDefault(); e.stopPropagation();
+        this.ghost = performance.now();
         const V = this.input.virtual;
         if (toggle) { if (V.has(k)) V.delete(k); else V.add(k); b.classList.toggle('on', V.has(k)); return; }
         this.input.press(k); V.add(k); b.classList.add('on');
