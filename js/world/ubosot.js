@@ -4,12 +4,14 @@
 // fluted white pediments and lotus-capital columns, standing on a white stadium-shaped
 // platform with a red-brown face and a white balustrade, eight sema stones around it.
 import * as THREE from 'three';
-import { walls, cap, merge, mesh, box, ccw } from './geom.js';
+import { walls, cap, merge, mesh, box, cyl, ccw } from './geom.js';
 import { seatedFigure, semaStone } from './figures.js';
 import { SOLID, OPAQUE } from '../collision.js';
 import { pointInPoly, polyBounds, distToSeg } from '../util.js';
 import { UBOSOT_DECK as D, stadiumDist, stadiumPoly } from './config.js';
 import { offsetPoly, balustrade, lotusColumn, thaiRoof, fluted } from './arch.js';
+import { lampMaterial, instances, chandelier, flowerVase, candelabrum, starCeiling, panelWall, wallPlane, haloBackdrop } from './interior.js';
+import { incenseUrn, candleStick } from './figures.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -107,7 +109,8 @@ export function buildUbosot(ctx, Mt, items, lights) {
     for (const z of [H.z0 - 0.33, H.z1 + 0.33]) { win.push(box(1.6, 3.8, 0.1, x, PY + 3.4, z)); frames.push(box(2.1, 0.25, 0.16, x, PY + 5.4, z), box(2.1, 0.25, 0.16, x, PY + 1.4, z)); }
   }
   for (const z of [b.z0 + 1.95, b.z1 - 1.95]) for (const x of [1376, 1385]) { win.push(box(1.6, 3.8, 0.1, x, PY + 3.4, z)); frames.push(box(2.1, 0.25, 0.16, x, PY + 5.4, z)); }
-  for (const z of [door[0] + 1.45, door[1] - 1.45]) win.push(box(0.12, 4.8, 2.8, H.x0 - 0.36, PY + 2.4, z));
+  // the two door leaves stand open, swung out against the porch
+  for (const z of [door[0] + 0.08, door[1] - 0.08]) { win.push(box(2.8, 4.8, 0.12, H.x0 - 0.3 - 1.4, PY + 2.4, z)); col.addSeg(H.x0 - 0.3, z, H.x0 - 3.1, z, SOLID); }
   scene.add(mesh(merge(win), new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 0.55 }), { cast: false }));
   scene.add(mesh(merge(frames), Mt.goldDim, { cast: false }));
 
@@ -137,15 +140,8 @@ export function buildUbosot(ctx, Mt, items, lights) {
   scene.add(mesh(merge(trimParts), white));
   scene.add(mesh(merge(gableParts), pedi, { cast: false }));
 
-  // ---------------- interior: principal Buddha image at the east end, facing the door ----------------
-  const by = seatedFigure('buddha'); by.scale(3.0, 3.0, 3.0); by.rotateY(-Math.PI / 2); by.translate(H.x1 - 4.5, PY + 1.6, cz);
-  scene.add(mesh(by, Mt.gold));
-  scene.add(mesh(merge([box(5, 1.6, 6, H.x1 - 4.5, PY + 0.8, cz), box(2.2, 0.9, 1.0, H.x1 - 9.5, PY + 0.45, cz)]), Mt.red));
-  col.addCircle(H.x1 - 4.5, cz, 3.2, SOLID); col.addCircle(H.x1 - 9.5, cz, 1.0, SOLID);
-  scene.add(mesh(merge([cap([[H.x0, H.z0], [H.x1, H.z0], [H.x1, H.z1], [H.x0, H.z1]], WY, { up: false, uvScale: 4 })]), new THREE.MeshStandardMaterial({ color: 0x6b2a20, roughness: 0.8 }), { cast: false }));
-  items.water = v3(H.x1 - 9.5, PY + 0.92, cz);
-  lights.push({ x: H.x1 - 7, y: PY + 3, z: cz, color: 0xffa040, power: 1.4, range: 18, kind: 'inside' });
-  ctx.ubosotCandles = [v3(H.x1 - 9.5, PY + 1.1, cz - 0.7), v3(H.x1 - 9.5, PY + 1.1, cz + 0.7)];
+  // ---------------- interior ----------------
+  ubosotInterior(ctx, Mt, items, lights, { H, cz, PY, WY, door });
 
   // ---------------- floors ----------------
   const distP = (x, z) => { let d = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length]; d = Math.min(d, distToSeg(x, z, a[0], a[1], c[0], c[1])); } return d; };
@@ -169,4 +165,140 @@ export function buildUbosot(ctx, Mt, items, lights) {
   }
   scene.add(mesh(merge(sg), new THREE.MeshStandardMaterial({ color: 0xb8ad98, roughness: 0.8 })));
   ctx.ubosot = { x: (H.x0 + H.x1) / 2, z: cz, door: [H.x0, (door[0] + door[1]) / 2] };
+}
+
+// Inside the ordination hall. The temple's Buddha images are modern rather than classic Thai and
+// its buildings are sparing with ornament, so: a cream panelled hall with a red dado, red window
+// shutters, a coffered red ceiling with gold stars, two rows of white lotus columns, chandeliers,
+// a red carpet up the nave to a tiered altar (โต๊ะหมู่บูชา) before the gold image on a stepped base
+// with a radiant backdrop, the monks' dais (อาสน์สงฆ์) along the north wall, cushions for the laity.
+function ubosotInterior(ctx, Mt, items, lights, { H, cz, PY, WY, door }) {
+  const { scene, col } = ctx;
+  const ceil = new THREE.MeshStandardMaterial({ map: starCeiling(), roughness: 0.75 });
+  const wallMat = new THREE.MeshStandardMaterial({ map: panelWall(), roughness: 0.7 });
+  const lacquer = new THREE.MeshStandardMaterial({ color: 0x5e1a12, roughness: 0.45, metalness: 0.1 });
+  const carpet = new THREE.MeshStandardMaterial({ color: 0x7c1a16, roughness: 0.95 });
+  const saffron = new THREE.MeshStandardMaterial({ color: 0xc8701e, roughness: 0.9 });
+  const lamp = lampMaterial(0xffd9a0, 1.8);
+  const flame = lampMaterial(0xffa040, 3);
+  const flowers = new THREE.MeshStandardMaterial({ color: 0xf2e7c8, roughness: 0.8, emissive: 0x332200, emissiveIntensity: 0.2 });
+  const yellowFl = new THREE.MeshStandardMaterial({ color: 0xf0b21e, roughness: 0.8 });
+  const xE = H.x1, xW = H.x0, zN = H.z0, zS = H.z1;
+
+  // coffered star ceiling, one coffer per 2.6 m, and a gold cornice
+  scene.add(mesh(cap([[xW, zN], [xE, zN], [xE, zS], [xW, zS]], WY - 0.01, { up: false, uvScale: 2.6 }), ceil, { cast: false }));
+  const gold = [];
+  for (const [ax, az, bx, bz] of [[xW, zN + 0.36, xE, zN + 0.36], [xW, zS - 0.36, xE, zS - 0.36]]) gold.push(box(bx - ax, 0.35, 0.12, (ax + bx) / 2, WY - 0.35, az));
+  for (const x of [xW + 0.36, xE - 0.36]) gold.push(box(0.12, 0.35, zS - zN, x, WY - 0.35, cz));
+  // beams across the ceiling between the column pairs
+  for (const x of [1363, 1369, 1375, 1381, 1387, 1393, 1399]) gold.push(box(0.35, 0.3, zS - zN - 0.6, x, WY - 0.16, cz));
+
+  // panelled walls (inner faces), with the door opening left clear
+  const wp = [], tw = [cz, (xW + xE) / 2];
+  wp.push(wallPlane(xW, zN + 0.31, xE, zN + 0.31, PY, WY, [tw[1], cz]), wallPlane(xW, zS - 0.31, xE, zS - 0.31, PY, WY, [tw[1], cz]));
+  wp.push(wallPlane(xE - 0.31, zN, xE - 0.31, zS, PY, WY, [tw[1], cz]));
+  wp.push(wallPlane(xW + 0.31, zN, xW + 0.31, door[0], PY, WY, [tw[1], cz]), wallPlane(xW + 0.31, door[1], xW + 0.31, zS, PY, WY, [tw[1], cz]));
+  { const g = wallPlane(xW + 0.31, door[0], xW + 0.31, door[1], PY + 5, WY, [tw[1], cz]); wp.push(g); }
+  scene.add(mesh(merge(wp), wallMat, { cast: false }));
+  // red lacquered window shutters with gold frames, in line with the windows outside
+  const sh = [], frames = [];
+  for (let x = xW + 4; x < xE - 2; x += 5) {
+    if (x > 1369 && x < 1392) continue;
+    for (const [z, s] of [[zN + 0.34, 1], [zS - 0.34, -1]]) {
+      sh.push(box(1.7, 3.9, 0.06, x, PY + 3.4, z));
+      frames.push(box(2.0, 0.14, 0.1, x, PY + 5.42, z + s * 0.02), box(2.0, 0.14, 0.1, x, PY + 1.38, z + s * 0.02), box(0.1, 4.0, 0.1, x - 0.95, PY + 3.4, z + s * 0.02), box(0.1, 4.0, 0.1, x + 0.95, PY + 3.4, z + s * 0.02), box(0.05, 3.8, 0.08, x, PY + 3.4, z + s * 0.03));
+    }
+  }
+  // gold frame round the door, inside
+  frames.push(box(0.16, 0.3, door[1] - door[0] + 0.6, xW + 0.4, PY + 5.1, (door[0] + door[1]) / 2));
+  for (const z of [door[0] - 0.15, door[1] + 0.15]) frames.push(box(0.16, 5.1, 0.3, xW + 0.4, PY + 2.55, z));
+  scene.add(mesh(merge(sh), lacquer, { cast: false }));
+
+  // two rows of lotus columns along the nave
+  const cg = [];
+  for (const x of [1366, 1372, 1378, 1384, 1390]) for (const z of [cz - 6.2, cz + 6.2]) {
+    for (const g of lotusColumn(WY - PY, 0.34)) { g.translate(x, PY, z); cg.push(g); }
+    gold.push(cyl(0.4, 0.4, 0.16, 16, x, PY + 2.2, z), cyl(0.39, 0.39, 0.1, 16, x, WY - 1.95, z));
+    col.addCircle(x, z, 0.45, SOLID);
+  }
+  scene.add(mesh(merge(cg), new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.5 })));
+
+  // red carpet up the nave, gold-edged, and a wide carpet before the altar
+  const cp = [box(xE - 11.5 - (xW + 0.6), 0.02, 2.4, (xW + 0.6 + xE - 11.5) / 2, PY + 0.01, cz), box(9, 0.02, 13, xE - 15.5, PY + 0.012, cz)];
+  scene.add(mesh(merge(cp), carpet, { cast: false }));
+  for (const s of [-1, 1]) gold.push(box(xE - 11.5 - (xW + 0.6), 0.025, 0.1, (xW + 0.6 + xE - 11.5) / 2, PY + 0.014, cz + s * 1.15), box(9, 0.025, 0.1, xE - 15.5, PY + 0.016, cz + s * 6.45));
+
+  // the principal image on a stepped base (ฐานชุกชี) before a radiant backdrop
+  const bx = xE - 4.5;
+  const base = [box(5.6, 0.5, 7.6, bx, PY + 0.25, cz), box(5.0, 0.6, 6.8, bx, PY + 0.8, cz), box(4.4, 0.5, 6.0, bx, PY + 1.35, cz)];
+  scene.add(mesh(merge(base), Mt.marble));
+  scene.add(mesh(box(5.06, 0.46, 6.86, bx, PY + 0.8, cz), lacquer));
+  gold.push(box(5.7, 0.08, 7.7, bx, PY + 0.52, cz), box(5.1, 0.08, 6.9, bx, PY + 1.12, cz), box(4.5, 0.08, 6.1, bx, PY + 1.62, cz));
+  const by = seatedFigure('buddha'); by.scale(3.0, 3.0, 3.0); by.rotateY(-Math.PI / 2); by.translate(bx, PY + 1.6, cz);
+  scene.add(mesh(by, Mt.gold));
+  col.addCircle(bx, cz, 3.2, SOLID);
+  const halo = new THREE.MeshStandardMaterial({ map: haloBackdrop(), roughness: 0.6, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 });
+  const hb = new THREE.PlaneGeometry(9, 7.6); hb.rotateY(-Math.PI / 2); hb.translate(xE - 0.4, PY + 4.0, cz);
+  scene.add(mesh(hb, halo, { cast: false }));
+  gold.push(box(0.14, 0.3, 9.4, xE - 0.38, PY + 7.95, cz), box(0.14, 0.3, 9.4, xE - 0.38, PY + 0.2, cz), box(0.14, 7.9, 0.3, xE - 0.38, PY + 4.0, cz - 4.65), box(0.14, 7.9, 0.3, xE - 0.38, PY + 4.0, cz + 4.65));
+
+  // tiered altar set (โต๊ะหมู่บูชา) and, in front, the small table where the water vessel waits
+  const ax0 = xE - 8.6;
+  const altar = [box(0.55, 0.8, 4.0, ax0, PY + 0.4, cz), box(0.55, 1.15, 3.0, ax0 + 0.5, PY + 0.575, cz), box(0.55, 1.5, 1.8, ax0 + 1.0, PY + 0.75, cz)];
+  altar.push(box(1.0, 0.86, 2.2, xE - 9.5, PY + 0.43, cz));
+  scene.add(mesh(merge(altar), lacquer));
+  for (const [x, y, w] of [[ax0, PY + 0.8, 4.0], [ax0 + 0.5, PY + 1.15, 3.0], [ax0 + 1.0, PY + 1.5, 1.8], [xE - 9.5, PY + 0.86, 2.2]]) gold.push(box(0.6, 0.05, w + 0.05, x, y, cz));
+  col.addPoly([[ax0 - 0.3, cz - 2.05], [ax0 + 1.3, cz - 2.05], [ax0 + 1.3, cz + 2.05], [ax0 - 0.3, cz + 2.05]], SOLID);
+  col.addCircle(xE - 9.5, cz, 1.0, SOLID);
+  const vases = [], fl = [], fy = [], sticks = [];
+  const V = flowerVase(0.42);
+  for (const [x, y, z] of [[ax0, PY + 0.8, cz - 1.6], [ax0, PY + 0.8, cz + 1.6], [ax0 + 0.5, PY + 1.15, cz - 1.1], [ax0 + 0.5, PY + 1.15, cz + 1.1], [ax0 + 1.0, PY + 1.5, cz - 0.6], [ax0 + 1.0, PY + 1.5, cz + 0.6]]) {
+    vases.push(V.vase.clone().translate(x, y, z)); (z < cz ? fl : fy).push(V.flowers.clone().translate(x, y, z));
+  }
+  for (const z of [cz - 0.8, cz + 0.8]) { const c = candleStick(0.4); c.translate(ax0, PY + 0.8, z); sticks.push(c); }
+  { const u = incenseUrn(); u.scale(0.8, 0.8, 0.8); u.translate(ax0, PY + 0.8, cz); vases.push(u); }
+  // the water table keeps its two candles at ±0.7 m
+  for (const z of [cz - 0.7, cz + 0.7]) { const c = candleStick(0.25); c.translate(xE - 9.5, PY + 0.86, z); sticks.push(c); }
+  scene.add(mesh(merge([...vases, ...sticks]), Mt.goldDim));
+  scene.add(mesh(merge(fl), flowers)); scene.add(mesh(merge(fy), yellowFl));
+  items.water = v3(xE - 9.5, PY + 0.92, cz);
+  ctx.ubosotCandles = [v3(xE - 9.5, PY + 1.1, cz - 0.7), v3(xE - 9.5, PY + 1.1, cz + 0.7)];
+
+  // tall candelabra either side of the altar
+  const C = candelabrum(1.7), cfr = [], cca = [], cfl = [];
+  for (const z of [cz - 4.2, cz + 4.2]) { cfr.push(C.frame.clone().translate(ax0 - 0.2, PY, z)); cca.push(C.candle.clone().translate(ax0 - 0.2, PY, z)); cfl.push(C.flame.clone().translate(ax0 - 0.2, PY, z)); col.addCircle(ax0 - 0.2, z, 0.3, SOLID); }
+  scene.add(mesh(merge(cfr), Mt.goldDim)); scene.add(mesh(merge(cca), Mt.cloth)); scene.add(mesh(merge(cfl), flame, { cast: false }));
+
+  // the monks' dais along the north wall: white-clothed, saffron cushions, a fan stand at each seat
+  const dx0 = 1376, dx1 = 1398, dz0 = zN + 0.4, dz1 = zN + 2.6;
+  scene.add(mesh(merge([box(dx1 - dx0, 0.5, dz1 - dz0, (dx0 + dx1) / 2, PY + 0.25, (dz0 + dz1) / 2)]), Mt.cloth));
+  gold.push(box(dx1 - dx0 + 0.04, 0.08, 0.06, (dx0 + dx1) / 2, PY + 0.46, dz1));
+  col.addPoly([[dx0, dz0], [dx1, dz0], [dx1, dz1], [dx0, dz1]], SOLID);
+  const seats = [];
+  for (let x = dx0 + 1.2; x < dx1 - 0.6; x += 2.1) seats.push([x, PY + 0.5, (dz0 + dz1) / 2 + 0.2, 0]);
+  scene.add(instances(box(0.8, 0.1, 0.8, 0, 0.05, 0), saffron, seats));
+  scene.add(instances(box(0.7, 0.55, 0.12, 0, 0.32, -0.55), saffron, seats));
+
+  // cushions for the laity in rows either side of the carpet, facing the image
+  const cush = [];
+  for (let x = 1364; x <= 1394; x += 1.7) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+    const z = cz + s * (1.9 + k * 1.3);
+    if (Math.abs(z - (cz - 6.2)) < 0.7 || Math.abs(z - (cz + 6.2)) < 0.7) continue;
+    if ([1366, 1372, 1378, 1384, 1390].some((c) => Math.abs(c - x) < 0.6) && Math.abs(Math.abs(z - cz) - 6.2) < 0.9) continue;
+    cush.push([x, PY, z, Math.PI / 2]);
+  }
+  scene.add(instances(box(0.55, 0.09, 0.55, 0, 0.045, 0), new THREE.MeshStandardMaterial({ color: 0x8a2a20, roughness: 0.9 }), cush));
+
+  // chandeliers down the nave
+  const ch = chandelier(1.25, 2.6, 3), cf = [], cgl = [];
+  for (const x of [1367, 1379, 1391]) { cf.push(ch.frame.clone().translate(x, WY, cz)); cgl.push(ch.glow.clone().translate(x, WY, cz)); }
+  scene.add(mesh(merge(cf), Mt.goldDim, { cast: false })); scene.add(mesh(merge(cgl), lamp, { cast: false }));
+  scene.add(mesh(merge(gold), Mt.goldDim, { cast: false }));
+  scene.add(mesh(merge(frames), Mt.goldDim, { cast: false }));
+
+  lights.push({ x: xE - 9, y: PY + 2.6, z: cz, color: 0xffa040, power: 0.75, range: 16, kind: 'inside' });
+  (ctx.interiorZones ||= []).push({ name: 'ubosot', x: (xW + xE) / 2, z: cz, r: 26, y: PY, lights: [
+    { x: 1373, y: WY - 3.2, z: cz, color: 0xffd7a0, power: 1.1, range: 30 },
+    { x: 1391, y: WY - 3.2, z: cz, color: 0xffd7a0, power: 1.1, range: 30 },
+  ] });
 }

@@ -12,6 +12,7 @@ import { CETIYA } from './world/cetiya.js';
 import { M } from './world/mask.js';
 import { OPAQUE } from './collision.js';
 import { bi } from './hud.js';
+import { checkCode, exploreUnlocked, rememberUnlock, findSpot, WARPS } from './explore.js';
 
 const CLOCK0 = 2 * 60 + 13, CLOCK_END = 5 * 60 + 59, CLOCK_RATE = 6.5; // game seconds per real second
 const ITEMS = ['lotus', 'incense', 'candle', 'water'];
@@ -57,6 +58,10 @@ export class Game {
     // ---- interior lights of the halls ----
     this.hallLights = ctx.hallLights.map((h) => { const l = new THREE.PointLight(h.color, h.power * 22, h.range, 1.7); l.position.set(h.x, h.y, h.z); scene.add(l); return l; });
     const mk = ctx.mongkol; const ml = new THREE.PointLight(0xffa040, 10, 20, 1.7); ml.position.set(mk.x, mk.PY + 3.2, mk.z + 6.5); scene.add(ml); this.hallLights.push(ml);
+    // two lights that follow you indoors and light whichever hall you are in (the lamps there glow)
+    this.zones = ctx.interiorZones || [];
+    this.rig = [0, 1].map(() => { const l = new THREE.PointLight(0xffd7a0, 0, 20, 1.6); scene.add(l); return l; });
+    this.rigZone = null; this.rigLevel = 0;
     // candle flames that someone has lit in the halls tonight
     const fm = new THREE.SpriteMaterial({ map: T.flame, color: 0xffc890, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
     for (const p of [...(ctx.mongkolCandles || []), ...(ctx.ubosotCandles || [])]) { const s = new THREE.Sprite(fm); s.scale.set(0.12, 0.22, 1); s.position.copy(p).add(new THREE.Vector3(0, 0.12, 0)); scene.add(s); }
@@ -127,6 +132,11 @@ export class Game {
     for (let i = 0; i < 64; i++) { const a = (i / 64) * Math.PI * 2 + sr() * 0.05, rr = 190 + sr() * 120; spots.push({ x: Math.cos(a) * rr, z: Math.sin(a) * rr, sit: sr() < 0.5, near: 12, far: 160, grp: 'ritual', face: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
     this.spirits = new Spirits(ctx, T, spots);
 
+    // explore mode (secret code): warp, speed, no ghosts, daylight
+    this.explore = { on: false, speed: 3, ghosts: true, day: false };
+    this.exploreUnlocked = exploreUnlocked();
+    hud.exploreButton(this.exploreUnlocked);
+
     this.resetRun();
   }
 
@@ -150,7 +160,7 @@ export class Game {
     this.candles.show(false);
     this.checkpoint = null;
     this.flashlightOn = false;
-    this.setDawn(0);
+    this.setDawn(this.explore?.on && this.explore.day ? 0.9 : 0, !!(this.explore?.on && this.explore.day));
   }
   itemCount() { return ITEMS.filter((k) => this.has[k]).length; }
   save() {
@@ -212,7 +222,7 @@ export class Game {
     this.input.enabled = false;
     this.hud.openMap(false); this.hud.plaque(null); this.hud.openPhone(false);
     this.hud.setPlaying(false);
-    this.hud.screen('pause', { ...this.opts, isFS: !!(document.fullscreenElement || document.webkitFullscreenElement) });
+    this.hud.screen('pause', { ...this.opts, isFS: !!(document.fullscreenElement || document.webkitFullscreenElement), xUnlocked: this.exploreUnlocked });
   }
   resume() {
     if (this.state !== 'pause') return;
@@ -292,7 +302,12 @@ export class Game {
     if (inp.hit('Escape', 'KeyP')) {
       if (hud.phoneOpen) this.openPhone(false); else if (hud.mapOpen) hud.openMap(false); else if (hud.plaqueOpen) hud.plaque(null); else { this.pause(); return; }
     }
-    if (inp.hit('KeyM', 'Tab') && !this.caught) hud.openMap(!hud.mapOpen);
+    if (inp.hit('KeyX') && this.exploreUnlocked && !this.caught) { this.pause(); hud.onAction('explore'); return; }
+    if (inp.hit('KeyM', 'Tab') && !this.caught) {
+      hud.openMap(!hud.mapOpen);
+      // in explore mode the map is a warp map: free the mouse pointer so a point can be clicked
+      if (hud.mapOpen && this.explore.on) this.input.unlock();
+    }
     if (inp.hit('KeyT') && !this.caught) this.openPhone(!hud.phoneOpen);
     if (hud.plaqueOpen && inp.hit('KeyE', 'Space', 'Mouse0')) { hud.plaque(null); inp.pressed.delete('KeyE'); }
     else if (hud.mapOpen && inp.hit('Mouse0')) hud.openMap(false);
@@ -312,6 +327,9 @@ export class Game {
 
     // ---- wake-up (first seconds) ----
     this.wake = Math.min(1, this.wake + dt / 4.5);
+    const E = this.explore;
+    P.speedMul = E.on ? E.speed : 1;
+    if (E.on) { P.stamina = 1; P.exhausted = false; }
     P.frozen = this.wake < 0.7 || this.medT > 0.05 || hud.mapOpen || hud.phoneOpen || hud.plaqueOpen || !!this.caught || this.ritual.pouring || this.ritual.phase >= 3;
     P.update(dt);
     this.dist += P.moved;
@@ -319,9 +337,10 @@ export class Game {
     if (this.wake < 0.7) P.pitch = lerp(1.1, 0, clamp(this.wake / 0.7, 0, 1) ** 0.7);
 
     // ---- clock and phone battery ----
-    this.clock += (dt * CLOCK_RATE) / 60;
+    // explore mode stops the clock (no dawn deadline) and keeps the phone charged
+    if (!E.on) this.clock += (dt * CLOCK_RATE) / 60;
     const drain = this.flashlightOn ? 1 / 12 : hud.mapOpen || hud.phoneOpen ? 1 / 25 : 1 / 70;
-    this.battery = Math.max(0, this.battery - dt * drain);
+    this.battery = E.on ? 100 : Math.max(0, this.battery - dt * drain);
     if (this.battery <= 0 && this.flashlightOn) { this.flashlightOn = false; hud.warn({ th: 'แบตหมด — ไฟฉายดับ', en: 'Battery dead — the light is gone' }); }
     if (this.clock >= CLOCK_END && this.ritual.phase < 3) { this.ending(false); return; }
     if (this.clock >= 5 * 60 + 30 && !this.flags.dawnSoon) { this.flags.dawnSoon = true; this.message('dawnSoon'); }
@@ -484,6 +503,11 @@ export class Game {
   // ------------------------------------------------------------------ pretas
   updatePretas(dt, t) {
     const P = this.player;
+    if (this.explore.on && !this.explore.ghosts) {
+      for (const p of this.pretas) { if (p.state !== 'dormant') p.setState('dormant'); p.fade = p.fadeTarget = 0; p.root.visible = false; }
+      this.fear = damp(this.fear, 0, 2, dt);
+      return;
+    }
     if (this.graceT > 0) {
       this.graceT -= dt;
       if (this.graceT <= 0) for (const p of this.pretas) if (p.active && p.state === 'dormant') this.wakePreta(p, 90, 140);
@@ -622,7 +646,49 @@ export class Game {
     this.audio.dawn();
     this.updateObjective();
   }
-  setDawn(v) {
+  // ------------------------------------------------------------------ explore mode
+  tryCode(s) {
+    if (!checkCode(s)) return false;
+    this.exploreUnlocked = true; rememberUnlock();
+    this.hud.exploreButton(true);
+    this.setExplore({ on: true });
+    this.hud.warn({ th: 'ปลดล็อกโหมดสำรวจแล้ว · กด X หรือปุ่มสำรวจ', en: 'Explore mode unlocked · press X or the Explore button' }, 4);
+    return true;
+  }
+  setExplore(patch) {
+    const E = this.explore;
+    const ghostsWere = !E.on || E.ghosts, dayWas = E.on && E.day;
+    Object.assign(E, patch);
+    const ghosts = !E.on || E.ghosts, day = E.on && E.day;
+    if (ghosts && !ghostsWere) this.ghostsBack();
+    if (day !== dayWas && this.ritual.phase < 3) this.setDawn(day ? 0.9 : 0, day);
+    this.player.speedMul = E.on ? E.speed : 1;
+    this.hud.exploreBadge(E.on ? E : null);
+  }
+  // the ghosts return after explore mode had them switched off
+  ghostsBack() {
+    if (this.ritual.phase === 1 || this.ritual.phase === 2) { this.pretas.forEach((p, i) => this.toProcession(p, i)); return; }
+    const n = this.itemCount();
+    this.pretas.forEach((p, i) => { p.setState('dormant'); p.fade = p.fadeTarget = 0; p.active = i === 0 ? !!this.flags.revealDone : (i === 1 ? n >= 3 : n >= 4); });
+    this.graceT = 6;
+  }
+  warp(i) { const w = WARPS[i]; return w ? this.warpTo(w.at[0], w.at[1], w.look) : false; }
+  warpTo(x, z, look = null) {
+    const hud = this.hud;
+    if (this.ritual.phase === 1 || this.ritual.phase === 2) { hud.warn({ th: 'ระหว่างเวียนเทียนวาปไม่ได้', en: 'No warping during the circumambulation' }); return false; }
+    const spot = findSpot(this.ctx, x, z);
+    if (!spot) { hud.warn({ th: 'ไปตรงนั้นไม่ได้', en: "You can't go there" }); return false; }
+    const P = this.player;
+    P.place(spot.x, spot.z, look ? Math.atan2(spot.x - look[0], spot.z - look[1]) : P.yaw);
+    hud.openMap(false); hud.plaque(null);
+    hud.fade(1, false, 0); requestAnimationFrame(() => requestAnimationFrame(() => hud.fade(0, false, 0.7)));
+    for (const p of this.pretas) if (p.state === 'chase' || p.state === 'notice' || p.state === 'search') p.setState('vanish');
+    this.rigLevel = 0; // the hall you arrive in lights up at once
+    this.audio.pickup();
+    return true;
+  }
+  // v: 0 night .. 1 dawn. clear: explore-mode daylight, with a crisper sun and far less haze
+  setDawn(v, clear = false) {
     const sky = this.ctx.sky;
     if (!sky) return;
     sky.uniforms.uDawn.value = v;
@@ -632,7 +698,19 @@ export class Game {
     sky.sun.intensity = v * 1.8;
     const f = this.ctx.scene.fog;
     if (f) { f.color.setRGB(0.04 + v * 0.3, 0.045 + v * 0.32, 0.06 + v * 0.4); f.density = lerp(this.ctx.fogDensity, 0.0018, v); }
-    if (v > 0 && (!this._envT || this.time - this._envT > 1.2)) { this._envT = this.time; sky.updateEnv(); }
+    sky.uniforms.uDay.value = clear ? 1 : 0;
+    // daylight wants a lower exposure and only the brightest lamps blooming
+    this.ctx.renderer.toneMappingExposure = clear ? 0.95 : 1.3;
+    if (this.post) { this.post.bloom.threshold = clear ? 1.6 : 0.85; this.post.bloom.strength = clear ? 0.25 : 0.55; }
+    if (clear) {
+      sky.hemi.intensity = 1.25; sky.hemi.color.setRGB(0.62, 0.7, 0.82); sky.hemi.groundColor.setRGB(0.32, 0.27, 0.2);
+      sky.sun.intensity = 2.6; sky.sun.color.setRGB(1, 0.95, 0.86); sky.sun.position.set(330, 850, 420);
+      if (f) { f.color.setRGB(0.6, 0.68, 0.8); f.density = 0.0007; }
+    } else {
+      sky.hemi.groundColor.setHex(0x16120e); sky.sun.color.setHex(0xffb070); sky.sun.position.set(1000, 60, 200);
+    }
+    if ((v > 0 && (!this._envT || this.time - this._envT > 1.2)) || clear !== !!this._clearWas) { this._envT = this.time; sky.updateEnv(); }
+    this._clearWas = clear;
     if (v === 0 && this._dawnWas) sky.updateEnv();
     this._dawnWas = v > 0;
   }
@@ -667,6 +745,24 @@ export class Game {
     this.audio.updateListener(this.cam);
   }
 
+  // interior light rig: the zone you stand in (by plan distance and floor level) gets the two lights
+  updateRig(dt, P) {
+    let z = null;
+    for (const q of this.zones) {
+      const d = Math.hypot(P.pos.x - q.x, P.pos.z - q.z);
+      if (d < q.r && (!q.inside || q.inside(P.pos.x, P.pos.z))) { z = q; break; }
+    }
+    if (z !== this.rigZone) {
+      // fade out, then move to the new hall
+      this.rigLevel = damp(this.rigLevel, 0, 10, dt);
+      if (this.rigLevel < 0.03) {
+        this.rigZone = z;
+        if (z) z.lights.forEach((L, i) => { const l = this.rig[i]; if (!l) return; l.position.set(L.x, L.y, L.z); l.color.setHex(L.color); l.distance = L.range; l.userData.k = L.power * 22; });
+      }
+    } else this.rigLevel = damp(this.rigLevel, z ? 1 : 0, 3, dt);
+    this.rig.forEach((l, i) => { l.intensity = this.rigZone && this.rigZone.lights[i] ? (l.userData.k || 0) * this.rigLevel : 0; });
+  }
+
   // ------------------------------------------------------------------ camera, lights, post, sound
   renderFX(dt, t, frozen) {
     const P = this.player, cam = this.cam;
@@ -689,6 +785,7 @@ export class Game {
     // items bob gently
     for (const k of ITEMS) { const o = this.items[k].obj; if (o.visible) o.children[0].rotation.y = t * 0.6; }
     this.lamps.update(dt, t, P.pos.x, P.pos.z);
+    this.updateRig(dt, P);
     this.spirits.update(dt, t, P, cam, this.flashlightOn, (s) => (s.grp === 'wdc' ? this.itemCount() >= 1 && this.ritual.phase === 0 : s.grp === 'roam' ? this.itemCount() >= 2 && this.ritual.phase === 0 : this.ritual.phase === 1 || this.ritual.phase === 2));
     const u = this.post.u;
     u.uFear.value = this.fear;

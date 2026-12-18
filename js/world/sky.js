@@ -4,11 +4,11 @@ import * as THREE from 'three';
 
 export function buildSky(ctx) {
   const { scene, renderer } = ctx;
-  const uniforms = { uDawn: { value: 0 }, uTime: { value: 0 }, uStars: { value: 1 } };
+  const uniforms = { uDawn: { value: 0 }, uDay: { value: 0 }, uTime: { value: 0 }, uStars: { value: 1 } };
   const mat = new THREE.ShaderMaterial({
     uniforms, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
-    fragmentShader: `varying vec3 vDir; uniform float uDawn, uTime, uStars;
+    fragmentShader: `varying vec3 vDir; uniform float uDawn, uDay, uTime, uStars;
       float h(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       void main(){
         vec3 d = normalize(vDir); float y = max(d.y, -0.2);
@@ -26,6 +26,11 @@ export function buildSky(ctx) {
         vec3 dawn = mix(vec3(0.35, 0.42, 0.6), vec3(1.0, 0.55, 0.25), exp(-max(y, 0.0) * 5.0) * east);
         dawn = mix(dawn, vec3(0.55, 0.65, 0.85), smoothstep(0.2, 0.9, y));
         col = mix(col, dawn, uDawn);
+        // clear daylight (explore mode): blue sky, pale horizon haze, the sun high in the south-east
+        vec3 day = mix(vec3(0.66, 0.75, 0.88), vec3(0.17, 0.35, 0.74), smoothstep(-0.02, 0.6, y));
+        float sd = max(dot(d, normalize(vec3(0.33, 0.85, 0.42))), 0.0);
+        day += vec3(1.0, 0.95, 0.85) * (pow(sd, 900.0) * 8.0 + pow(sd, 12.0) * 0.22);
+        col = mix(col, day, uDay);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

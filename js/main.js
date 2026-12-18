@@ -136,7 +136,8 @@ async function boot() {
   const rerender = () => {
     const n = hud.screenName;
     if (n === 'title') hud.screen('title', { ...opts, isFS: fsOn(), hasSave: !!Game.loadSaved() });
-    else if (n === 'pause') hud.screen('pause', { ...opts, isFS: fsOn(), lockFailed });
+    else if (n === 'pause') hud.screen('pause', { ...opts, isFS: fsOn(), lockFailed, xUnlocked: game.exploreUnlocked });
+    else if (n === 'explore') hud.screen('explore', { E: game.explore });
   };
   hud.onAction = (act, v) => {
     audio.resume(); // every button press is a tap or click, which lets the browser play sound again
@@ -154,7 +155,17 @@ async function boot() {
       case 'volume': opts.volume = +v; saveOpts(); audio.setVolume(opts.volume); break;
       case 'sens': opts.sens = +v; input.sens = +v; saveOpts(); break;
       case 'resume': enterFS(); tryLock(); game.resume(); break;
-      case 'map': enterFS(); tryLock(); game.resume(); hud.openMap(true); break;
+      case 'map': enterFS(); if (!game.explore.on) tryLock(); game.resume(); hud.openMap(true); break;
+      // ---- the secret slot and explore mode ----
+      case 'secret': hud.showSecret(); break;
+      case 'code': { const val = v ?? document.getElementById('code')?.value; if (game.tryCode(val)) hud.screen('explore', { E: game.explore }); else hud.secretWrong(); break; }
+      case 'explore': hud.screen('explore', { E: game.explore }); break;
+      case 'xon': game.setExplore({ on: v === '1' }); rerender(); break;
+      case 'xspeed': game.setExplore({ on: true, speed: +v }); rerender(); break;
+      case 'xghosts': game.setExplore(v === '1' ? { ghosts: true } : { on: true, ghosts: false }); rerender(); break;
+      case 'xday': game.setExplore(v === '1' ? { on: true, day: true } : { day: false }); rerender(); break;
+      case 'warp': enterFS(); tryLock(); game.resume(); game.warp(+v); break;
+      case 'mapWarp': if (game.warpTo(v[0], v[1])) tryLock(); break;
       case 'fs': opts.fullscreen = v === '1'; saveOpts(); if (opts.fullscreen) enterFS(); else exitFS(); rerender(); break;
       case 'quit': game.toTitle(); break;
       case 'retry': enterFS(); audio.start(); tryLock(); game.retry(); break;
@@ -167,11 +178,19 @@ async function boot() {
   // the intro advances on any click
   document.getElementById('screen').addEventListener('click', () => { if (hud.screenName === 'intro') hud.onAction('introNext'); });
   addEventListener('keydown', (e) => { if (hud.screenName === 'intro' && (e.code === 'Space' || e.code === 'Enter')) hud.onAction('introNext'); });
+  // the secret code can also just be typed during the game
+  let typed = '';
+  addEventListener('keydown', (e) => {
+    if (game.state !== 'play' || !e.key || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-24);
+    if (typed.endsWith('tatakantapong')) { typed = ''; game.tryCode('Tatakantapong'); }
+  });
   // losing pointer lock (Esc) pauses the game
   let wasLocked = false;
   document.addEventListener('pointerlockchange', () => {
     const locked = document.pointerLockElement === canvas;
-    if (wasLocked && !locked && game.state === 'play') game.pause();
+    // (the warp map in explore mode frees the pointer on purpose)
+    if (wasLocked && !locked && game.state === 'play' && !hud.mapOpen) game.pause();
     if (locked) lockFailed = false;
     wasLocked = locked;
   });

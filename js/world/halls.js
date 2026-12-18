@@ -7,11 +7,12 @@
 import * as THREE from 'three';
 import { walls, cap, merge, mesh, box, cyl, ringBand, lathe, ccw, pyramidRoof } from './geom.js';
 import { beam } from './arch.js';
+import { lampMaterial, instances, chandelier, ceilingFan, flowerVase, candelabrum } from './interior.js';
 import { WDC_VAULT, WDC_TOWERS } from './config.js';
 import { seatedFigure, incenseUrn, candleStick } from './figures.js';
 import { SOLID, OPAQUE } from '../collision.js';
 import { pointInPoly, polyBounds, rng } from '../util.js';
-import { makeSign } from '../textures.js';
+import { makeSign, canvas, FONT_TH } from '../textures.js';
 import { buildUbosot } from './ubosot.js';
 import { buildKhunYay } from './khunyay.js';
 import { buildCentennial } from './centennial.js';
@@ -222,6 +223,58 @@ export function buildHalls(ctx) {
     scene.add(mm);
     ctx.wdcStage = { x: sx, z: sz };
     ctx.wdcMats = mats;
+
+    // ---- interior detail: ceiling light panels (lit only near the stage tonight), fans between
+    //      the columns, speakers on every column, hanging relay screens, stage trim and flowers,
+    //      the monks' seats on the stage ----
+    {
+      const lit = [], off = [], fans = [];
+      for (let x = b.x0 + 6.5; x < b.x1; x += 11) for (let z = b.z0 + 6.5; z < b.z1; z += 11) {
+        if (!inside(x, z) || !inside(x + 3, z + 3) || !inside(x - 3, z - 3)) continue;
+        (Math.abs(x - sx) < 40 && z < sz + 40 ? lit : off).push([x, S1 - 0.05, z, 0]);
+        if (Math.round((x - b.x0 - 6.5) / 11) % 2 === 0 && Math.round((z - b.z0 - 6.5) / 11) % 2 === 0 && z > sz + 14) fans.push([x + 5.5, S1, z + 5.5, (x * 7.1 + z) % 6.28]);
+      }
+      const panel = new THREE.BoxGeometry(2.4, 0.06, 0.6);
+      scene.add(instances(panel, lampMaterial(0xf4f8ff, 1.3), lit));
+      scene.add(instances(panel, new THREE.MeshStandardMaterial({ color: 0xd8dade, roughness: 0.4, emissive: 0x223040, emissiveIntensity: 0.25 }), off));
+      scene.add(instances(ceilingFan(0.9, 0.8), new THREE.MeshStandardMaterial({ color: 0xe8e8e4, roughness: 0.5 }), fans.filter(([x, , z]) => inside(x, z))));
+      const spk = [];
+      for (const [x, z] of cp) for (const s of [-1, 1]) spk.push([x, 5.2, z + s * 0.78, s > 0 ? 0 : Math.PI]);
+      scene.add(instances(merge([box(0.45, 0.7, 0.32, 0, 0, 0.16), box(0.3, 0.3, 0.02, 0, 0.12, 0.33)]), new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.6 }), spk));
+      // relay screens hung over the hall, facing the seats
+      const sc = canvas(512, 288), g2 = sc.getContext('2d');
+      const bg = g2.createRadialGradient(256, 130, 10, 256, 130, 300); bg.addColorStop(0, '#2a3f66'); bg.addColorStop(1, '#05070d');
+      g2.fillStyle = bg; g2.fillRect(0, 0, 512, 288);
+      const sph = g2.createRadialGradient(240, 110, 4, 256, 128, 52); sph.addColorStop(0, '#ffffff'); sph.addColorStop(0.5, '#cfe6ff'); sph.addColorStop(1, 'rgba(120,170,255,0)');
+      g2.fillStyle = sph; g2.beginPath(); g2.arc(256, 128, 52, 0, Math.PI * 2); g2.fill();
+      g2.fillStyle = '#e8eefc'; g2.font = `700 30px ${FONT_TH}`; g2.textAlign = 'center'; g2.fillText('สภาธรรมกายสากล', 256, 228);
+      g2.font = `500 16px ${FONT_TH}`; g2.fillStyle = '#a9b8d8'; g2.fillText('World Dhammakaya Centre', 256, 254);
+      const stex = new THREE.CanvasTexture(sc); stex.colorSpace = THREE.SRGBColorSpace;
+      const smat = new THREE.MeshStandardMaterial({ map: stex, emissive: 0xffffff, emissiveMap: stex, emissiveIntensity: 0.55, roughness: 0.3 });
+      const scr = [], sfr = [];
+      for (const dz of [60, 125, 190]) for (const dx of [-38, 38]) {
+        const x = sx + dx, z = sz + dz;
+        if (!inside(x, z)) continue;
+        const pg = new THREE.PlaneGeometry(9, 5.06); pg.translate(x, 5.0, z + 0.08); scr.push(pg);
+        sfr.push(box(9.4, 5.4, 0.14, x, 5.0, z), cyl(0.03, 0.03, S1 - 7.7, 4, x - 4, (S1 + 7.7) / 2, z), cyl(0.03, 0.03, S1 - 7.7, 4, x + 4, (S1 + 7.7) / 2, z));
+      }
+      scene.add(mesh(merge(scr), smat, { cast: false }));
+      scene.add(mesh(merge(sfr), Mt.dark, { cast: false }));
+      // stage: gold edge, flowers along the front, the monks' seats either side of the image
+      const st = [box(70.2, 0.12, 0.12, sx, FY + 1.42, sz + 8.02), box(70.2, 0.08, 0.1, sx, FY + 0.2, sz + 8.04)];
+      const V = flowerVase(0.55), vs = [], fw = [], fy = [];
+      for (let x = sx - 33; x <= sx + 33; x += 2.2) { if (Math.abs(x - sx) < 5) continue; vs.push(V.vase.clone().translate(x, FY + 1.4, sz + 7.4)); (Math.round(x / 2.2) % 2 ? fw : fy).push(V.flowers.clone().translate(x, FY + 1.4, sz + 7.4)); }
+      scene.add(mesh(merge([...st, ...vs]), Mt.goldDim, { cast: false }));
+      scene.add(mesh(merge(fw), new THREE.MeshStandardMaterial({ color: 0xf6f0de, roughness: 0.8 }))); scene.add(mesh(merge(fy), new THREE.MeshStandardMaterial({ color: 0xf0b21e, roughness: 0.8 })));
+      const seats = [];
+      for (const side of [-1, 1]) for (let k = 0; k < 10; k++) for (let row = 0; row < 2; row++) seats.push([sx + side * (10 + k * 2.1), FY + 1.4, sz - 1 + row * 2.4, 0]);
+      scene.add(instances(box(0.85, 0.1, 0.85, 0, 0.05, 0), new THREE.MeshStandardMaterial({ color: 0xc8701e, roughness: 0.9 }), seats));
+      scene.add(instances(box(0.8, 0.02, 0.8, 0, 0.11, 0), Mt.cloth, seats));
+      (ctx.interiorZones ||= []).push({ name: 'wdc', x: sx, z: sz + 60, r: 400, inside, y: FY, lights: [
+        { x: sx, y: FY + 7.5, z: sz + 2, color: 0xffd7a0, power: 1.6, range: 34 },
+        { x: sx, y: FY + 7.5, z: sz + 30, color: 0xe8f0ff, power: 1.1, range: 40 },
+      ] });
+    }
   }
 
   // ======================= Phramongkolthepmuni Memorial Hall =======================
@@ -353,6 +406,54 @@ export function buildHalls(ctx) {
     const cm = new THREE.InstancedMesh(cgm, Mt.cloth, cush.length); const m4 = new THREE.Matrix4();
     cush.forEach(([x, z, rr], i) => { m4.makeRotationY(rr); m4.setPosition(x + cx, 0, z + cz); cm.setMatrixAt(i, m4); });
     cm.computeBoundingSphere(); scene.add(cm);
+
+    // ---- interior detail: floor inlays and carpet aisles, lit wall panels, downlights on the
+    //      sloping ceiling, a cove of light round the inner dome, chandeliers, flowers, candelabra ----
+    {
+      const goldIn = [];
+      for (const r of [5.6, 24.6, 42.6]) goldIn.push(ringBand(r + 0.09, PY + 0.012, r - 0.09, PY + 0.012, 160));
+      const aisles = [];
+      for (const a of doorA) { const c = Math.cos(a), s = Math.sin(a), mid = (IR + 6) / 2; aisles.push(box(IR - 6, 0.02, 2.6, mid * c, PY + 0.01, mid * s, -a)); for (const sd of [-1, 1]) goldIn.push(box(IR - 6, 0.025, 0.08, mid * c - s * sd * 1.3, PY + 0.013, mid * s + c * sd * 1.3, -a)); }
+      g.add(mesh(merge(aisles), new THREE.MeshStandardMaterial({ color: 0x7c1d18, roughness: 0.95 }), { cast: false }));
+      // frosted light panels round the inner wall, between the doors
+      const pan = [], pfr = [];
+      for (let k = 0; k < 40; k++) {
+        const a = (k / 40) * Math.PI * 2 + Math.PI / 40;
+        if (doorA.some((d) => Math.abs(Math.atan2(Math.sin(a - d), Math.cos(a - d))) < 0.12)) continue;
+        const r = IR - 0.12, x = r * Math.cos(a), z = r * Math.sin(a), ry = -a + Math.PI / 2;
+        pan.push(box(2.2, 3.4, 0.05, x, PY + 3.0, z, ry));
+        pfr.push(box(2.44, 0.1, 0.1, x, PY + 4.75, z, ry), box(2.44, 0.1, 0.1, x, PY + 1.25, z, ry));
+      }
+      g.add(mesh(merge(pan), lampMaterial(0xfff0d8, 0.55), { cast: false }));
+      goldIn.push(...pfr);
+      // downlights on the two slopes of the ceiling
+      const dl = [];
+      const yAt = (r) => (r > rG ? PY + 6 + ((IR - r) / (IR - rG)) * 4.6 : PY + 10.6 + ((rG - r) / (rG - 10.6)) * 3.6);
+      for (const r of [40, 35, 31, 23, 17, 13]) { const n = Math.round((Math.PI * 2 * r) / 3.6); for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; dl.push([r * Math.cos(a), yAt(r) - 0.06, r * Math.sin(a), 0]); } }
+      const dlm = instances(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 10), lampMaterial(0xfff2d8, 1.4), dl); g.add(dlm);
+      // a cove of light round the foot of the inner dome
+      const cove = new THREE.TorusGeometry(10.3, 0.12, 6, 96); cove.rotateX(Math.PI / 2); cove.translate(0, PY + 14.05, 0);
+      g.add(mesh(cove, lampMaterial(0xffe2b0, 1.8), { cast: false }));
+      // chandeliers: a ring of eight between the column ring and the dome, a great one over the statue
+      const chA = chandelier(1.3, 2.6, 3), cf = [], cgl = [];
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 + Math.PI / 8, r = 19; cf.push(chA.frame.clone().translate(r * Math.cos(a), yAt(r), r * Math.sin(a))); cgl.push(chA.glow.clone().translate(r * Math.cos(a), yAt(r), r * Math.sin(a))); }
+      const chB = chandelier(2.8, 5.0, 3); cf.push(chB.frame.clone().translate(0, PY + 22.5, 0)); cgl.push(chB.glow.clone().translate(0, PY + 22.5, 0));
+      goldIn.push(cyl(0.03, 0.03, 1.2, 4, 0, PY + 23.1, 0));
+      g.add(mesh(merge(cf), Mt.goldDim, { cast: false })); g.add(mesh(merge(cgl), lampMaterial(0xffd9a0, 1.8), { cast: false }));
+      // flowers round the pedestal and four tall candelabra
+      const V = flowerVase(0.5), vs = [], fw = [], fy = [];
+      for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2 + 0.08; if (Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < 0.3) continue; const x = 3.15 * Math.cos(a), z = 3.15 * Math.sin(a); vs.push(V.vase.clone().translate(x, PY, z)); (k % 2 ? fw : fy).push(V.flowers.clone().translate(x, PY, z)); }
+      const C = candelabrum(1.9), cfr = [], cca = [], cfl = [];
+      for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + Math.PI / 4, x = 4.2 * Math.cos(a), z = 4.2 * Math.sin(a); cfr.push(C.frame.clone().translate(x, PY, z)); cca.push(C.candle.clone().translate(x, PY, z)); cfl.push(C.flame.clone().translate(x, PY, z)); col.addCircle(cx + x, cz + z, 0.3, SOLID); }
+      g.add(mesh(merge([...vs, ...cfr]), Mt.goldDim));
+      g.add(mesh(merge(fw), new THREE.MeshStandardMaterial({ color: 0xf6f0de, roughness: 0.8 }))); g.add(mesh(merge(fy), new THREE.MeshStandardMaterial({ color: 0xf0b21e, roughness: 0.8 })));
+      g.add(mesh(merge(cca), Mt.cloth)); g.add(mesh(merge(cfl), lampMaterial(0xffa040, 3), { cast: false }));
+      g.add(mesh(merge(goldIn), Mt.goldDim, { cast: false }));
+      (ctx.interiorZones ||= []).push({ name: 'mongkol', x: cx, z: cz, r: IR, y: PY, lights: [
+        { x: cx, y: PY + 13, z: cz, color: 0xffd7a0, power: 1.5, range: 46 },
+        { x: cx, y: PY + 7, z: cz + 22, color: 0xffd0a0, power: 0.9, range: 30 },
+      ] });
+    }
     scene.add(g);
     col.addFloor(cx - R, cz - R, cx + R, cz + R, (x, z) => {
       const r = Math.hypot(x - cx, z - cz);

@@ -57,9 +57,11 @@ export class Player {
     // head bob + footsteps
     const sp = moved / Math.max(dt, 1e-4);
     this.bobAmp = damp(this.bobAmp, clamp(sp / 7, 0, 1), 8, dt);
-    this.bobPhase += sp * dt * 1.15;
+    // at explore speeds the stride lengthens instead of the steps turning into a drum roll
+    const fast = Math.max(1, this.speedMul);
+    this.bobPhase += (sp / fast) * dt * 1.15;
     this.stepAcc += moved;
-    const stride = this.sprinting ? 1.9 : 1.4;
+    const stride = (this.sprinting ? 1.9 : 1.4) * fast;
     if (this.stepAcc > stride) { this.stepAcc = 0; this.onStep && this.onStep(this.surface(), this.sprinting); }
     const n = sp < 0.3 ? 0 : this.sprinting ? 1 : 0.3;
     this.noise = damp(this.noise, n, 4, dt);

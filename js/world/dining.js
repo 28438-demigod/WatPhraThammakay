@@ -8,6 +8,7 @@ import { walls, cap, merge, mesh, box, cyl, ringBand, ccw } from './geom.js';
 import { SOLID } from '../collision.js';
 import { pointInPoly, polyBounds, rng } from '../util.js';
 import { canvas } from '../textures.js';
+import { lampMaterial, instances, ceilingFan } from './interior.js';
 
 // the round part of the outline (least-squares fit to its 21 points, all within 0.2 m)
 export const DINING_ROUND = { x: 719.2, z: 1458.5, r: 60.4 };
@@ -180,15 +181,65 @@ export function buildDining(ctx, Mt) {
   // monks' raised dais along the west wing + long tables in the round hall
   const dais = box(4, 0.55, 110, 626, FY + 0.27, 1453);
   scene.add(mesh(dais, Mt.wood)); col.addPoly([[624, 1398], [628, 1398], [628, 1508], [624, 1508]], SOLID);
-  const tbl = [];
+  const tbl = [], tables = [];
   for (let z = 1415; z < 1505; z += 4.5) for (let x = 672; x < 765; x += 9) if (inside(x - 4, z) && inside(x + 4, z) && Math.hypot(x - 700, z - 1470) > 6) {
     tbl.push(box(7, 0.08, 1.1, x, FY + 0.75, z));
     for (const s of [-1, 1]) for (const dx of [-3, 3]) tbl.push(box(0.06, 0.75, 0.06, x + dx, FY + 0.37, z + s * 0.45));
-    col.addPoly([[x - 3.6, z - 0.6], [x + 3.6, z - 0.6], [x + 3.6, z + 0.6], [x - 3.6, z + 0.6]], SOLID);
+    col.addPoly([[x - 3.6, z - 1.0], [x + 3.6, z - 1.0], [x + 3.6, z + 1.0], [x - 3.6, z + 1.0]], SOLID);
+    tables.push([x, z]);
   }
   scene.add(mesh(merge(tbl), Mt.wood));
+  diningDetail(ctx, Mt, { FY, RY, b, inside, tables });
   // where you fell asleep: a mat, your bag
   scene.add(mesh(merge([box(0.8, 0.04, 1.9, 700, FY + 0.02, 1471)]), Mt.cloth));
   scene.add(mesh(box(0.35, 0.25, 0.5, 701, FY + 0.13, 1472.6), Mt.red));
   ctx.dining = { x: 715, z: 1460 };
+}
+
+// Inside the dining hall: benches along the tables, the places laid with plates, bowls and
+// a water jug, ceiling fans and pendant tube lights (only a few left on at night), water
+// dispensers by the columns, and the monks' places on the dais: cushions, alms bowls, trays.
+function diningDetail(ctx, Mt, { FY, RY, b, inside, tables }) {
+  const { scene } = ctx;
+  const bench = [], plate = [], bowl = [], jug = [];
+  for (const [x, z] of tables) {
+    for (const s of [-1, 1]) {
+      bench.push([x, FY, z + s * 0.85, 0]);
+      for (let k = 0; k < 3; k++) { const px = x - 2.3 + k * 2.3; plate.push([px, FY + 0.795, z + s * 0.3, 0]); bowl.push([px + 0.25, FY + 0.795, z + s * 0.18, 0]); }
+    }
+    jug.push([x + 0.1, FY + 0.79, z, 0]);
+  }
+  const benchG = merge([box(7, 0.06, 0.34, 0, 0.45, 0), box(0.06, 0.45, 0.3, -3.2, 0.22, 0), box(0.06, 0.45, 0.3, 3.2, 0.22, 0), box(0.06, 0.45, 0.3, 0, 0.22, 0)]);
+  scene.add(instances(benchG, Mt.wood, bench));
+  const china = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.3 });
+  scene.add(instances(new THREE.CylinderGeometry(0.13, 0.1, 0.02, 8).translate(0, 0.01, 0), china, plate));
+  scene.add(instances(new THREE.LatheGeometry([[0, 0], [0.05, 0], [0.085, 0.07], [0.08, 0.07]].map(([a, c]) => new THREE.Vector2(a, c)), 8), china, bowl));
+  scene.add(instances(new THREE.LatheGeometry([[0, 0], [0.07, 0], [0.08, 0.12], [0.035, 0.26], [0, 0.28]].map(([a, c]) => new THREE.Vector2(a, c)), 8), new THREE.MeshStandardMaterial({ color: 0x9fc6d8, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.7 }), jug));
+  // fans and pendant tube lights between the columns
+  const fans = [], tubesOn = [], tubesOff = [];
+  for (let x = b.x0 + 10; x < b.x1; x += 10) for (let z = b.z0 + 10; z < b.z1; z += 10) {
+    if (!inside(x, z) || !inside(x + 3, z + 3) || !inside(x - 3, z - 3)) continue;
+    fans.push([x, RY, z, (x + z) * 0.37]);
+    const near = Math.hypot(x - 700, z - 1470) < 22 || (x * 13 + z * 7) % 5 < 0.6;
+    (near ? tubesOn : tubesOff).push([x + 5, RY - 1.4, z, 0]);
+  }
+  scene.add(instances(ceilingFan(0.9, 0.85), new THREE.MeshStandardMaterial({ color: 0xe2e0da, roughness: 0.5 }), fans));
+  const tubeG = merge([box(1.3, 0.07, 0.12, 0, 0, 0), new THREE.CylinderGeometry(0.008, 0.008, 1.4, 3).translate(-0.5, 0.7, 0), new THREE.CylinderGeometry(0.008, 0.008, 1.4, 3).translate(0.5, 0.7, 0)]);
+  scene.add(instances(tubeG, lampMaterial(0xeef6ff, 1.5), tubesOn));
+  scene.add(instances(tubeG, new THREE.MeshStandardMaterial({ color: 0xcfd2d6, roughness: 0.4 }), tubesOff));
+  // water dispensers by some of the columns
+  const disp = [];
+  for (let x = b.x0 + 5; x < b.x1; x += 30) for (let z = b.z0 + 5; z < b.z1; z += 20) if (inside(x, z) && inside(x + 2, z + 2) && inside(x - 2, z - 2)) disp.push([x + 0.75, FY, z, 0]);
+  scene.add(instances(merge([box(0.32, 1.0, 0.32, 0, 0.5, 0), box(0.06, 0.05, 0.04, 0, 0.75, 0.18)]), new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.4 }), disp));
+  scene.add(instances(new THREE.CylinderGeometry(0.13, 0.13, 0.42, 14).translate(0, 1.22, 0), new THREE.MeshStandardMaterial({ color: 0x5fa8d6, roughness: 0.1, transparent: true, opacity: 0.75 }), disp));
+  // the monks' dais: cushions, alms bowls and trays in a long row
+  const ms = [], ab = [];
+  for (let z = 1401; z < 1506; z += 1.6) { ms.push([626.4, FY + 0.55, z, 0]); ab.push([625.2, FY + 0.55, z, 0]); }
+  scene.add(instances(box(0.75, 0.09, 0.75, 0, 0.045, 0), new THREE.MeshStandardMaterial({ color: 0xc8701e, roughness: 0.9 }), ms));
+  const abG = new THREE.SphereGeometry(0.15, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); abG.rotateX(Math.PI); abG.translate(0, 0.15, 0);
+  scene.add(instances(merge([abG, new THREE.CylinderGeometry(0.16, 0.16, 0.02, 12).translate(0, 0.16, 0)]), new THREE.MeshStandardMaterial({ color: 0x2a2a2c, metalness: 0.6, roughness: 0.35 }), ab));
+  (ctx.interiorZones ||= []).push({ name: 'dining', x: 700, z: 1458, r: 130, inside, y: FY, lights: [
+    { x: 700, y: RY - 1.8, z: 1466, color: 0xe8f0ff, power: 0.32, range: 18 },
+    { x: 738, y: RY - 1.8, z: 1452, color: 0xe8f0ff, power: 0.22, range: 18 },
+  ] });
 }

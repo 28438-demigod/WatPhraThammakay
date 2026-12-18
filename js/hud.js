@@ -3,6 +3,7 @@
 import { S, PLAQUES } from './strings.js';
 import { PLAY, UBOSOT_DECK, CENTENNIAL_PODIUM, ISLAND, stadiumPoly } from './world/config.js';
 import { DINING_ROUND } from './world/dining.js';
+import { WARPS, SPEEDS } from './explore.js';
 import { SCULPTURE } from './world/plaza.js';
 
 const $ = (id) => document.getElementById(id);
@@ -73,7 +74,13 @@ export class HUD {
     });
     $('screen').addEventListener('input', (e) => { if (e.target.dataset.act) this.onAction(e.target.dataset.act, e.target.value, e.target); });
     $('plaque').addEventListener('click', () => this.onAction('closePlaque'));
-    $('map').addEventListener('click', () => this.onAction('closeMap'));
+    $('map').addEventListener('click', (e) => {
+      const c = $('mapc');
+      if (this.mapWarp && e.target === c) {
+        const r = c.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+        this.onAction('mapWarp', [MB.x0 + u * (MB.x1 - MB.x0), MB.z0 + v * (MB.z1 - MB.z0)]);
+      } else this.onAction('closeMap');
+    });
     // phone: a notification or the message icon opens it; the close button or a tap outside closes it
     $('msg-btn').insertAdjacentHTML('afterbegin', ICONS.chat);
     $('msg-btn').addEventListener('click', (e) => { e.stopPropagation(); this.onAction('phone'); });
@@ -107,6 +114,28 @@ export class HUD {
 
   // ---------------- in-game HUD ----------------
   setPlaying(v) { $('hud').classList.toggle('hidden', !v); }
+  // explore mode: a badge on screen, an extra touch button, and the map becomes a warp map
+  exploreBadge(E) {
+    const b = $('xbadge');
+    this.mapWarp = !!E;
+    if (!E) { b.classList.add('hidden'); return; }
+    b.innerHTML = `${inl({ th: 'โหมดสำรวจ', en: 'Explore' })} · ${E.speed}×${E.ghosts ? '' : ' · ' + inl({ th: 'ไม่มีผี', en: 'no ghosts' })}${E.day ? ' · ' + inl({ th: 'กลางวัน', en: 'day' }) : ''}`;
+    b.classList.remove('hidden');
+  }
+  exploreButton(unlocked) { const b = $('touch').querySelector('[data-k="KeyX"]'); if (b) b.classList.toggle('hidden', !unlocked); }
+  showSecret() {
+    const el = $('secret'); if (!el) return;
+    el.innerHTML = `<input id="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" placeholder="${esc(this.lang === 'en' ? 'code' : 'รหัสลับ')}"><button data-act="code">OK</button>`;
+    const i = $('code');
+    // typing here must not walk the player or trigger shortcuts
+    for (const ev of ['keydown', 'keyup']) i.addEventListener(ev, (e) => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Enter') this.onAction('code', i.value); });
+    i.focus();
+  }
+  secretWrong() {
+    const i = $('code'); if (!i) return;
+    i.value = ''; i.placeholder = this.lang === 'en' ? 'wrong code' : 'รหัสไม่ถูกต้อง';
+    i.classList.remove('bad'); void i.offsetWidth; i.classList.add('bad'); i.focus();
+  }
   objective(o, list = null) {
     let h = `<span class="label">${this.lang === 'en' ? 'Objective' : this.lang === 'th' ? 'เป้าหมาย' : 'เป้าหมาย · Objective'}</span>${bi(o, 'div')}`;
     if (list) h += '<ul>' + list.map((it) => `<li class="${it.done ? 'done' : ''}">${inl(it)}</li>`).join('') + '</ul>';
@@ -293,7 +322,7 @@ export class HUD {
     if (open) {
       this.openPhone(false);
       $('map-side').innerHTML = `<h3>${inl({ th: 'แผนที่วัด', en: 'Temple map' })}</h3>
-        <div class="legend"><i style="background:#fff"></i>${inl({ th: 'คุณ', en: 'You' })}<br><i style="background:#d9a441"></i>${inl({ th: 'เครื่องสักการะ / จุดหมาย', en: 'Offering / goal' })}<br><i style="background:#8fd0ff"></i>${inl({ th: 'พาวเวอร์แบงก์', en: 'Power bank' })}<br>${inl({ th: 'M หรือคลิกเพื่อปิด', en: 'M or click to close' })}</div>`;
+        <div class="legend"><i style="background:#fff"></i>${inl({ th: 'คุณ', en: 'You' })}<br><i style="background:#d9a441"></i>${inl({ th: 'เครื่องสักการะ / จุดหมาย', en: 'Offering / goal' })}<br><i style="background:#8fd0ff"></i>${inl({ th: 'พาวเวอร์แบงก์', en: 'Power bank' })}<br>${inl({ th: 'M หรือคลิกเพื่อปิด', en: 'M or click to close' })}</div>${this.mapWarp ? `<p class="warphint">${inl({ th: 'โหมดสำรวจ: แตะจุดบนแผนที่เพื่อวาปไปที่นั่น · แตะนอกแผนที่เพื่อปิด', en: 'Explore mode: tap a point on the map to warp there · tap outside to close' })}</p>` : ''}`;
     }
   }
   get mapOpen() { return !$('map').classList.contains('hidden'); }
@@ -384,9 +413,27 @@ export class HUD {
     return `<div class="wrap"><div class="kicker">${inl(S.paused)}</div><h1 class="title small">${esc(S.title.th)}</h1>
       <div class="menu"><button class="primary" data-act="resume">${inl(S.resume)}</button>
       <button data-act="map">${inl({ th: 'แผนที่', en: 'Map' })}</button>
+      ${o.xUnlocked ? `<button data-act="explore">${inl({ th: 'โหมดสำรวจ', en: 'Explore mode' })}</button>` : ''}
       <button data-act="quit">${inl(S.quit)}</button></div>
       ${this.commonOpts(o)}<p class="controls kb">${bi(S.controls)}</p><p class="controls touch">${bi(S.controlsTouch)}</p>
-      ${o.lockFailed ? `<p class="controls">${inl(S.clickToLook)}</p>` : ''}</div>`;
+      ${o.lockFailed ? `<p class="controls">${inl(S.clickToLook)}</p>` : ''}
+      ${o.xUnlocked ? '' : '<div class="secret" id="secret"><button class="lockbtn" data-act="secret" aria-label="ช่องลับ · secret">⋯</button></div>'}</div>`;
+  }
+  scr_explore(o) {
+    const E = o.E;
+    const two = (act, on, a, b) => `<button data-act="${act}" data-v="1" class="${on ? 'on' : ''}">${inl(a)}</button><button data-act="${act}" data-v="0" class="${on ? '' : 'on'}">${inl(b)}</button>`;
+    const sp = SPEEDS.map((v) => `<button data-act="xspeed" data-v="${v}" class="${E.on && E.speed === v ? 'on' : ''}">${v}×</button>`).join('');
+    const warps = WARPS.map((w, i) => `<button data-act="warp" data-v="${i}">${inl(w)}</button>`).join('');
+    return `<div class="wrap explore"><div class="kicker">${inl({ th: 'ช่องลับ', en: 'Secret' })}</div><h2>${inl({ th: 'โหมดสำรวจ', en: 'Explore mode' })}</h2>
+      <div class="opts">
+        <span class="grp"><span>${inl({ th: 'โหมดสำรวจ', en: 'Explore' })}</span>${two('xon', E.on, { th: 'เปิด', en: 'On' }, { th: 'ปิด', en: 'Off' })}</span>
+        <span class="grp"><span>${inl({ th: 'ความเร็ว', en: 'Speed' })}</span>${sp}</span>
+        <span class="grp"><span>${inl({ th: 'ผี', en: 'Ghosts' })}</span>${two('xghosts', !E.on || E.ghosts, { th: 'มี', en: 'On' }, { th: 'ไม่มี', en: 'Off' })}</span>
+        <span class="grp"><span>${inl({ th: 'แสง', en: 'Light' })}</span>${two('xday', E.on && E.day, { th: 'กลางวัน', en: 'Day' }, { th: 'กลางคืน', en: 'Night' })}</span>
+      </div>
+      <div class="menu row"><button class="primary" data-act="resume">${inl(S.resume)}</button><button data-act="map">${inl({ th: 'แผนที่ (แตะเพื่อวาป)', en: 'Map (tap to warp)' })}</button></div>
+      <h3>${inl({ th: 'วาปไปที่', en: 'Warp to' })}</h3><div class="warps">${warps}</div>
+      <p class="controls">${inl({ th: 'หรือเปิดแผนที่แล้วแตะจุดที่อยากไป · ในเกมกด X (หรือปุ่ม "สำรวจ") เพื่อเปิดหน้านี้ · โหมดสำรวจหยุดเวลาและแบตไม่ลด', en: 'Or open the map and tap where you want to go · in the game, X (or the Explore button) opens this page · explore mode stops the clock and the battery' })}</p></div>`;
   }
   scr_dead() {
     return `<div class="wrap dead"><h2>${bi(S.caught)}</h2><p>${bi(S.caughtSub)}</p>
