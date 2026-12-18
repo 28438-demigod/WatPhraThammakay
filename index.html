@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เปรต · PRETA — a horror game at Wat Phra Dhammakaya</title>
+<meta name="claude:search" content="3D first-person horror game set on a 1:1 map of Wat Phra Dhammakaya, Pathum Thani, Thailand: hungry ghosts (pretas) on the last night of Sat Thai, the Maha Dhammakaya Cetiya, meditation plaza, World Dhammakaya Centre, Phramongkolthepmuni hall, Khun Yay glass pyramid and ubosot. Thai and English.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#05060a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Srisakdi:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body class="lang-both">
+<canvas id="gl" tabindex="0"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="objective"></div>
+  <div id="compass"><div id="compass-strip"></div><div id="compass-tick"></div></div>
+  <div id="phone-mini"><span id="clock"></span><span id="batt"><i></i><b></b></span></div>
+  <div id="inventory"></div>
+  <div id="crosshair"></div>
+  <div id="prompt" class="hidden"><span class="key">E</span><span class="txt"></span><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"></circle></svg></div>
+  <div id="warn"></div>
+  <div id="subtitle"></div>
+  <div id="toasts"></div>
+  <div id="stamina"><i></i></div>
+  <div id="touch" class="hidden">
+    <button data-k="KeyE">E</button>
+    <button data-k="KeyQ" data-hold="1">สมาธิ</button>
+    <button data-k="KeyF">ไฟ</button>
+    <button data-k="ShiftLeft" data-hold="1">วิ่ง</button>
+    <button data-k="KeyM">แผนที่</button>
+    <button data-k="Escape">II</button>
+  </div>
+</div>
+
+<div id="plaque" class="overlay hidden"><div class="card"><div class="body"></div><div class="hint"></div></div></div>
+<div id="map" class="overlay hidden"><div class="mapwrap"><canvas id="mapc"></canvas></div><aside id="map-side"></aside></div>
+<div id="screen" class="overlay"></div>
+<div id="fade"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+// All player-facing text, Thai first with English.
+export const S = {
+  title: { th: 'เปรต', en: 'PRETA' },
+  subtitle: { th: 'คืนสุดท้ายของสารทเดือนสิบ ณ วัดพระธรรมกาย', en: 'The last night of the hungry ghosts · Wat Phra Dhammakaya, Pathum Thani' },
+  start: { th: 'เริ่มเล่น', en: 'Start' },
+  cont: { th: 'เล่นต่อจากจุดบันทึก', en: 'Continue from checkpoint' },
+  settings: { th: 'ตั้งค่า', en: 'Settings' },
+  about: { th: 'ข้อมูลและแหล่งอ้างอิง', en: 'About & sources' },
+  resume: { th: 'เล่นต่อ', en: 'Resume' },
+  retry: { th: 'ลองอีกครั้ง', en: 'Try again' },
+  quit: { th: 'กลับหน้าแรก', en: 'Back to title' },
+  paused: { th: 'หยุดชั่วคราว', en: 'Paused' },
+  clickToLook: { th: 'คลิกที่จอเพื่อมองรอบตัว (หรือกดค้างแล้วลาก)', en: 'Click the screen to look around (or click and drag)' },
+  loading: { th: 'กำลังสร้างวัด', en: 'Building the temple' },
+
+  intro: [
+    { th: 'คืนแรม ๑๕ ค่ำ เดือน ๑๐ — วันสารทไทย', en: 'The 15th night of the waning moon, 10th lunar month — Sat Thai.' },
+    { th: 'คนโบราณเชื่อว่าคืนนี้เป็นคืนสุดท้ายที่ประตูนรกเปิด เปรตทั้งหลายขึ้นมารอรับส่วนบุญจากญาติ ก่อนต้องกลับลงไปเมื่อฟ้าสาง', en: 'Old belief holds that tonight is the last night the gates of hell stand open. The pretas — hungry ghosts — wait for merit from their living relatives, and must go back down at first light.' },
+    { th: 'คุณมาวัดพระธรรมกายกับยาย เพื่อทำบุญอุทิศให้ตาที่จากไปเมื่อปีก่อน แล้วเผลอหลับไปในหอฉัน', en: 'You came to Wat Phra Dhammakaya with your grandmother to make merit for your grandfather, who died last year — and you fell asleep in the dining hall.' },
+    { th: 'ตีสองสิบสามนาที ไฟดับทั้งวัด', en: '2:13 AM. The whole temple has gone dark.' },
+  ],
+
+  grandma: { th: 'ยาย', en: 'Grandma' },
+  mom: { th: 'แม่', en: 'Mom' },
+  msgs: {
+    m1: { th: 'หลาน อยู่ไหนลูก ยายหาไม่เจอ ไฟดับหมดเลย', en: "Where are you, dear? I can't find you. All the lights are out." },
+    m2: { th: 'ยายฝันเห็นตา ตายืนอยู่นอกกำแพง ผอม สูง หิวมาก', en: 'I dreamt of Grandpa. He was standing outside the walls — so thin, so tall, so hungry.' },
+    m3: { th: 'ต้องทำบุญให้ตาก่อนฟ้าสาง หา ดอกบัว ธูป เทียน กับน้ำกรวด แล้วไปที่พระมหาธรรมกายเจดีย์', en: 'We must make merit for him before dawn. Find a lotus, incense, a candle and water for the dedication, then go to the Maha Dhammakaya Cetiya.' },
+    m4: { th: 'น้ำกรวดยายวางไว้ในโบสถ์ ดอกบัวอยู่บนโต๊ะหน้ามหาวิหารคุณยายอาจารย์ฯ บนเกาะกลางสระ', en: "I left the water jug in the ubosot. There's a lotus on the table in front of Khun Yay's memorial hall, on the island." },
+    m5: { th: 'ธูปอยู่ที่มหาวิหารพระมงคลเทพมุนี เทียนอยู่บนเวทีสภาธรรมกายสากล', en: 'The incense is at the Phramongkolthepmuni Memorial Hall. The candle is on the stage of the World Dhammakaya Centre.' },
+    m6: { th: 'ถ้าเห็นเปรต อย่าวิ่งเข้าหา หยุด นั่งลง หลับตา ภาวนา "สัมมาอะระหัง" มันจะมองไม่เห็นหลาน', en: 'If you see a preta, stop. Sit down, close your eyes and recite "Samma Arahang". It won\'t be able to see you.' },
+    m7: { th: 'ครบแล้วลูก ไปที่พระมหาเจดีย์ เดินเวียนขวารอบองค์พระหนึ่งรอบ แล้วกรวดน้ำ อย่าหยุดเดินนะ', en: "That's everything. Go to the great cetiya, walk once around it clockwise, then pour the water. Don't stop walking." },
+    m8: { th: 'พวกเขาตามมา... ไม่ต้องกลัว เขาแค่อยากได้บุญ', en: "They're following you... don't be afraid. They only want the merit." },
+    m9: { th: 'ขอบใจนะหลาน ตาไปสบายแล้ว... ยายก็จะไปด้วย', en: "Thank you, dear. Grandpa can rest now... and I'll go with him." },
+    m10: { th: 'ลูกอยู่ไหน! ยายเสียแล้วนะ... ที่โรงพยาบาล ตอนตีสองสิบสาม', en: 'Where are you?! Grandma passed away... at the hospital, at 2:13 this morning.' },
+    dawnSoon: { th: 'ฟ้าใกล้สางแล้ว รีบหน่อยลูก', en: 'Dawn is coming. Hurry.' },
+  },
+
+  items: {
+    lotus: { th: 'ดอกบัว', en: 'Lotus' },
+    incense: { th: 'ธูป', en: 'Incense' },
+    candle: { th: 'เทียน', en: 'Candle' },
+    water: { th: 'น้ำกรวด', en: 'Dedication water' },
+    battery: { th: 'พาวเวอร์แบงก์', en: 'Power bank' },
+  },
+  take: { th: 'หยิบ', en: 'Take' },
+  read: { th: 'อ่านป้าย', en: 'Read the plaque' },
+  pour: { th: 'กดค้างเพื่อกรวดน้ำ', en: 'Hold to pour the water' },
+  obj: {
+    find: { th: 'หาเครื่องสักการะ', en: 'Find the offerings' },
+    go: { th: 'ไปที่พระมหาธรรมกายเจดีย์', en: 'Go to the Maha Dhammakaya Cetiya' },
+    walk: { th: 'เดินเวียนขวารอบองค์เจดีย์ อย่าหยุด', en: "Walk clockwise around the cetiya — don't stop" },
+    pour: { th: 'ไปที่วงแหวนสีขาวด้านทิศใต้ แล้วกรวดน้ำ', en: 'Go to the white ring on the south side and pour the water' },
+  },
+  meditate: { th: 'สัมมา... อะระหัง...', en: 'Samma... Arahang...' },
+  notCalm: { th: 'ใจไม่สงบ — มันเห็นคุณอยู่', en: 'Your mind will not settle — it can see you' },
+  dontStop: { th: 'อย่าหยุดเดิน...', en: "Don't stop walking..." },
+  wrongWay: { th: 'เวียนขวา... ให้องค์เจดีย์อยู่ทางขวามือ', en: 'Clockwise... keep the cetiya on your right' },
+  caught: { th: 'เปรตจับตัวคุณได้', en: 'The preta caught you' },
+  caughtSub: { th: 'ปากของมันเล็กเท่ารูเข็ม แต่ความหิวของมันไม่มีที่สิ้นสุด', en: 'Its mouth is no bigger than the eye of a needle. Its hunger has no end.' },
+  battery: { th: 'แบตเตอรี่', en: 'Battery' },
+  verse: [
+    { th: 'อิทัง โว ญาตีนัง โหตุ', en: 'Idaṃ vo ñātīnaṃ hotu —' },
+    { th: 'สุขิตา โหนตุ ญาตะโย', en: 'sukhitā hontu ñātayo.' },
+    { th: 'ขอส่วนบุญนี้จงสำเร็จแก่ญาติทั้งหลาย ขอญาติทั้งหลายจงเป็นสุข', en: 'May this be for our relatives. May our relatives be happy.' },
+  ],
+  endGood: { th: 'ฟ้าสางแล้ว — บุญที่อุทิศให้ ไม่เคยสูญเปล่า', en: 'Dawn. Merit given is never lost.' },
+  twist: { th: 'ทุกข้อความของยายในคืนนี้ ส่งมาหลังตีสองสิบสาม', en: 'Every message from Grandma tonight was sent after 2:13.' },
+  endBad: { th: 'ฟ้าสางแล้ว ประตูนรกปิดลง ตาต้องกลับไปรอรับส่วนบุญอีกหนึ่งปี', en: 'Dawn has come and the gates have closed. Grandpa must wait another year.' },
+  whispers: [
+    { th: '...หิว...', en: '...hungry...' },
+    { th: '...ใครก็ได้ อุทิศให้ที...', en: '...someone, please, dedicate it to me...' },
+    { th: '...ข้างนอกกำแพง...', en: '...outside the walls...' },
+    { th: '...หนาว...', en: '...so cold...' },
+  ],
+  disclaimer: {
+    th: 'เกมนี้เป็นเรื่องแต่ง ได้แรงบันดาลใจจากความเชื่อพื้นบ้านไทยเรื่องเปรตและประเพณีสารทเดือนสิบ ฉากจำลองจากแผนที่จริงของวัดพระธรรมกาย ซึ่งเป็นศาสนสถานที่ยังใช้งานอยู่ ไม่มีเจตนาลบหลู่ศาสนา สถานที่ หรือบุคคลใด หากไปเยือนวัดจริง โปรดแต่งกายสุภาพและสำรวม',
+    en: 'A work of fiction inspired by Thai folk belief about pretas and the Sat Thai festival. The setting is modelled on the real map of Wat Phra Dhammakaya, an active place of worship; no disrespect is intended to the religion, the temple or anyone connected with it. If you visit, dress modestly and be respectful.',
+  },
+  controls: {
+    th: 'WASD เดิน · เมาส์ มอง · Shift วิ่ง · F ไฟฉาย · E หยิบ/อ่าน · Q (ค้าง) นั่งสมาธิ · M แผนที่ · Esc หยุด',
+    en: 'WASD move · Mouse look · Shift run · F flashlight · E take/read · Q (hold) meditate · M map · Esc pause',
+  },
+};
+
+// Real information plaques placed at each landmark.
+export const PLAQUES = [
+  { id: 'temple', th: 'วัดพระธรรมกาย ต.คลองสาม อ.คลองหลวง จ.ปทุมธานี — ก่อตั้งเมื่อวันมาฆบูชา ปี ๒๕๑๓ (ค.ศ. 1970) โดยคุณยายอาจารย์มหารัตนอุบาสิกาจันทร์ ขนนกยูง และศิษย์ บนที่ดินบริจาค ๑๙๖ ไร่ ปัจจุบันพื้นที่วัดกว้างหลายพันไร่', en: 'Wat Phra Dhammakaya, Khlong Sam, Khlong Luang, Pathum Thani — founded on Magha Puja day 1970 by the nun Khun Yay Chandra Khonnokyoong and her students, on 196 rai of donated land. The grounds now cover several thousand rai.' },
+  { id: 'cetiya', th: 'มหาธรรมกายเจดีย์ — โดมสูงราว ๓๒ เมตร กว้าง ๑๐๘ เมตร ภายนอกประดิษฐานพระพุทธรูปองค์เล็กราว ๓๐๐,๐๐๐ องค์ ภายในอีกราว ๗๐๐,๐๐๐ องค์ แบ่งเป็น พุทธรัตนะ (โดมและลาดสีทอง) ธรรมรัตนะ (วงแหวนลาดสีขาว) และสังฆรัตนะ (ขั้นบันไดวงแหวน ๒๒ ชั้น) โครงสร้างแล้วเสร็จปลายปี ๒๕๔๒', en: 'Maha Dhammakaya Cetiya — a dome about 32 m high and 108 m across. Some 300,000 small Buddha images cover the outside, with about 700,000 more inside. Its zones stand for the Buddha (gold dome and slope), the Dhamma (white sloping ring) and the Sangha (22 stepped rings). The structure was completed in late 1999.' },
+  { id: 'ring', th: 'มหารัตนวิหารคด — อาคารสองชั้นล้อมรอบลานธรรม หลังคาสแตนเลสเป็นรูปพีระมิดหลายร้อยหน่วย แต่ละหน่วยฐานราว ๑๘ × ๑๘ เมตร แบ่งพื้นที่เป็น "คอร์" ตามหมายเลข', en: 'Maha Ratana Wihan Khot — the two-storey amphitheatre that encloses the meditation plaza. Its stainless-steel roof is made of hundreds of pyramid units, each about 18 × 18 m at the base, and the space is divided into numbered "cores".' },
+  { id: 'wdc', th: 'สภาธรรมกายสากล — อาคารอเนกประสงค์สองชั้น ใช้ปฏิบัติธรรมและประกอบพิธีวันอาทิตย์ ทางวัดระบุว่ารองรับได้ถึง ๓๐๐,๐๐๐ คน', en: 'World Dhammakaya Centre (Great Sapha Dhammakaya Hall) — a two-storey multi-purpose hall for meditation and Sunday ceremonies; the temple says it holds up to 300,000 people.' },
+  { id: 'mongkol', th: 'มหาวิหารพระมงคลเทพมุนี — ประดิษฐานรูปหล่อทองคำของหลวงปู่สด จนฺทสโร (พระมงคลเทพมุนี) แห่งวัดปากน้ำภาษีเจริญ ผู้สอนวิชชาธรรมกาย หนักราว ๑,๐๐๐ กิโลกรัม ใหญ่ราว ๑.๕ เท่าขององค์จริง', en: 'Phramongkolthepmuni Memorial Hall — houses a solid-gold statue (about 1,000 kg, 1.5× life size) of Luang Pu Sodh Candasaro of Wat Paknam Bhasicharoen, who taught Dhammakaya meditation.' },
+  { id: 'khunyay', th: 'มหาวิหารคุณยายอาจารย์มหารัตนอุบาสิกาจันทร์ ขนนกยูง — อาคารทรงพีระมิดกระจกสีทอง สร้างปี ๒๕๔๕ สูงราว ๒๙ เมตร ชั้นล่างจัดแสดงชีวประวัติ ชั้นบนประดิษฐานรูปหล่อทองคำของคุณยายอาจารย์ฯ ผู้ก่อตั้งวัด', en: 'Memorial Hall of Khun Yay Maharatana Upasika Chandra Khonnokyoong — a pyramid of gold-tinted glass built in 2002, about 29 m tall. The lower floor tells the life of Khun Yay, the nun who founded the temple; the upper floor holds her golden image.' },
+  { id: 'ubosot', th: 'อุโบสถ — สถานที่ประกอบสังฆกรรม เช่น การอุปสมบท ใบเสมาที่ล้อมรอบแสดงเขตพัทธสีมา', en: 'Ubosot (ordination hall) — where monastic rites such as ordinations take place. The leaf-shaped sema stones around it mark the consecrated boundary.' },
+  { id: 'preta', th: 'เปรต — ในไตรภูมิพระร่วง เปรตบางจำพวกตัวสูงเท่าต้นตาล ผอมแห้ง มือใหญ่เท่าใบลาน ปากเล็กเท่ารูเข็ม กินอะไรก็ไม่อิ่ม จะพ้นทุกข์ได้ด้วยบุญที่ญาติอุทิศให้ (ติโรกุฑฑสูตร: เปรตยืนรออยู่นอกกำแพง)', en: 'Preta — in the Traiphum, some hungry ghosts are as tall as a sugar palm, withered, with hands as large as palm leaves and mouths no bigger than the eye of a needle; nothing can fill them. Only merit dedicated by their relatives can ease them (the Tirokuḍḍa Sutta tells of ghosts waiting outside the walls).' },
+];
