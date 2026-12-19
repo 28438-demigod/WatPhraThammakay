@@ -30,7 +30,7 @@ Then walk **once clockwise around the Maha Dhammakaya Cetiya** (เวียน�
 
 **Fullscreen and landscape:** pressing Start switches to fullscreen and, on phones, locks the screen sideways (it can be turned off under เต็มจอ / Fullscreen in the menu). A phone held upright shows a “turn your phone sideways” screen until it is rotated. On phones the left thumb walks with an on-screen stick, the right thumb drags to look, and buttons cover take, meditate, flashlight, run, map and pause; tap a notification or the message icon to read messages. iPhones do not allow web pages to go fullscreen, so there the game simply fills the landscape screen. Leaving the game (switching apps, going to the home screen, locking the phone, or switching to another window) pauses it and silences the sound; it comes back when you return.
 
-**Explore mode (secret):** for walking round the temple rather than surviving it. In the pause menu, the faint ⋯ under the controls opens a code box (the code is not written here); typing the code during play also works. Once unlocked (it is remembered), press X or the สำรวจ / Explore button to open the explore page: warp to any of 18 places (landmarks inside and out, the gates), or open the map and tap any point to go there; walk at 1×, 3×, 6× or 12× (about 48 m/s, so the 2 km site takes under a minute); switch the ghosts off; and switch to clear daylight. The clock and the battery stop while it is on.
+**Explore mode (secret):** for walking round the temple rather than surviving it. In the pause menu, the faint ⋯ under the controls opens a code box (the code is not written here); typing the code during play also works. Once unlocked (it is remembered), press X or the สำรวจ / Explore button to open the explore page: warp to any of 19 places (landmarks inside and out, the steel halls, the gates), or open the map and tap any point to go there; walk at 1×, 3×, 6× or 12× (about 48 m/s, so the 2 km site takes under a minute); switch the ghosts off; and switch to clear daylight. The clock and the battery stop while it is on.
 
 ![Explore mode](docs/explore.jpg)
 
@@ -64,10 +64,12 @@ The monuments are modelled from published figures and from photographs (aerial a
 | **อุโบสถ** ubosot | designed after Wat Benchamabophit (ASA honourable mention, 1998): a raised, balustraded terrace with four stairways; a white hall with a red-brick lower facade, rows of lotus-capital columns, a cruciform plan with stacked charcoal roofs, white bargeboards ending in *cho fa* horns and fluted gables; eight *sema* stones. Inside, through the open doors: a coffered red ceiling with gold stars, cream panelled walls with red shutters, two rows of lotus columns, chandeliers, a red carpet to a tiered altar (โต๊ะหมู่บูชา) and the gold image on a stepped base before a radiant backdrop, the monks' dais and cushions for the laity |
 | **หอฉันคุณยายอาจารย์ฯ** dining hall | the round hall of 2004 (seats 6,000 monks) as seen from the air: a cone of terracotta tiles with radial ribs, a gold band, a dark band and a white stepped dome with a lantern; a long metal-roofed hall on the west side and a curved entrance canopy on the east. Inside: long tables laid with plates, bowls and water jugs, benches, ceiling fans and tube lights (only a few on tonight), water dispensers, and the monks' dais with cushions and alms bowls. You wake up inside. |
 | **อาคาร ๑๐๐ ปี คุณยายอาจารย์ฯ** Centennial Building | the 15-storey sphere of 2017 with its geodesic triangular lattice and scattered lit panes, rising out of a terraced podium with ribbon windows |
+| **โถงโครงเหล็ก** the steel halls west of the WDC | four footprints of about 128 × 65 m in the map data, built as open-sided steel halls from a player's photo taken inside a hall like this at the temple (December 2026): a polished concrete floor, long rows of round white steel columns with zone labels (A1, D14…) and loudspeakers, lattice trusses under a dark metal deck with a raised middle bay, fans on long rods (the ones near you turn), high-bay lamps left on at the ends, and pleated blue-and-yellow bunting along the girders. Between the columns is an overnight camp of mosquito nets, mats, plastic chairs, bags, slippers and power strips. It is empty tonight. |
+| ถนน roads | after a photo of the street up to the office buildings: the wide roads have a yellow centre line, white edge lines and a grey concrete kerb, and the lanes a dashed white centre line. The lines stop where another road crosses, and the kerbs leave the side roads open |
 
 Wooden signboards in front of the main buildings can be read in the game (press E): each gives the building's history and figures.
 
-What is **not** real: most of the interiors. Where a layout is published it is followed (the Khun Yay hall's museum below and golden image above, the statue under the Phramongkolthepmuni dome, the stage of the World Dhammakaya Centre), but the drum and ramp, the furniture, colours and decoration are reconstructions in the usual style of Thai temple halls. Also not real: the exact heights of ordinary buildings (estimated from footprint size), the positions of the blue signboards and of the street lamps, trees and power banks. Shapes are simplified, and building heights and roof profiles are estimated from photographs. The site is shown during a fictional blackout on a moonless night.
+What is **not** real: most of the interiors. The steel halls are modelled on one photo, and which hall it was taken in is not known. What the four footprints west of the WDC are used for is not confirmed either, and their heights and column spacing are estimates. Where a layout is published it is followed (the Khun Yay hall's museum below and golden image above, the statue under the Phramongkolthepmuni dome, the stage of the World Dhammakaya Centre), but the drum and ramp, the furniture, colours and decoration are reconstructions in the usual style of Thai temple halls. Also not real: the exact heights of ordinary buildings (estimated from footprint size), the positions of the blue signboards and of the street lamps, trees and power banks. Shapes are simplified, and building heights and roof profiles are estimated from photographs. The site is shown during a fictional blackout on a moonless night.
 
 ![The ubosot](docs/ubosot.jpg)
 ![Inside the ubosot](docs/ubosot_in.jpg)
@@ -77,6 +79,8 @@ What is **not** real: most of the interiors. Where a layout is published it is f
 ![The centennial building](docs/centennial.jpg)
 ![The dining hall from the air](docs/dining.jpg) ![World Dhammakaya Centre](docs/wdc.jpg)
 ![The plaza sculpture](docs/plaza.jpg)
+![Inside a steel hall](docs/sheds_in.jpg) ![The empty camp in a steel hall](docs/sheds_camp.jpg)
+![A road in the temple, with its markings and kerbs](docs/road.jpg)
 
 ## How it is made
 
@@ -100,6 +104,8 @@ js/world/arch.js    shared Thai architecture: concave roofs with cho fa horns, l
 js/world/ubosot.js, khunyay.js, centennial.js, dining.js, plaza.js   one module per landmark
 js/world/interior.js  shared interior pieces: lamps, chandeliers, fans, painted ceilings and walls,
                     museum boards
+js/world/sheds.js   the four steel halls west of the WDC and the camp inside them
+js/world/roads.js   road markings and kerbs
 js/explore.js       the secret explore mode: code check, warp list, safe landing spots
 data/map.json       the temple map in local metres (x = east, z = south, origin = cetiya centre)
 tools/overture_fetch.py  downloads the area from Overture Maps (S3, HTTP range requests)
@@ -135,7 +141,9 @@ Reference photographs, [Wikimedia Commons, Category:Wat Phra Dhammakaya](https:/
 - *MemorialHall Closeup*, Jpatokal, CC BY-SA 3.0: the Phramongkolthepmuni hall
 - *The Dhammakaya Cetiya*, Honey Kochphon Onshawee, CC0: the mirror-ball sculpture and the glot tents on the plaza
 - *Dhammakaya Temple Pagoda* 1–3, 咽頭べさ, CC BY-SA 4.0; *Cetiya Gate Warning* and *Cetiya Arena*, Jpatokal, CC BY-SA 4.0; *The Dhammakaya Cetiya Earth Day 2022*, Adirach Toumlamoon, CC BY-SA 4.0; *Dhammakaya cetiya night*, Horsemilk, CC BY-SA 3.0: the cetiya stairs, portal, lamps, flags and banners
-- *A street running up to the office buildings*, *Pariyattithum School*, *Greenery at Wat Phra Dhammakaya*, Khemadhammo, CC BY-SA 4.0: streets and smaller buildings
+- *A street running up to the office buildings*, *Pariyattithum School*, *Greenery at Wat Phra Dhammakaya*, Khemadhammo, CC BY-SA 4.0: streets, road markings and kerbs, and smaller buildings
+
+A player's own photo from inside a steel hall at the temple during an overnight stay (December 2026) was the reference for the steel halls. It is not included.
 
 ## Credits & licences
 

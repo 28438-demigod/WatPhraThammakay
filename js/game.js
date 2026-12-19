@@ -740,6 +740,7 @@ export class Game {
     this.cam.lookAt(0, 14, 0);
     this.candles.update(t, 0, 0, 1, innerHeight);
     this.lamps.update(dt, t, this.cam.position.x, this.cam.position.z);
+    for (const f of this.ctx.spinners || []) f(dt, this.cam.position.x, this.cam.position.z);
     this.flash.intensity = 0; this.heldLight.intensity = 0;
     this.post.u.uFear.value = 0.05; this.post.u.uMed.value = 0; this.post.u.uDamage.value = 0;
     this.audio.updateListener(this.cam);
@@ -785,6 +786,7 @@ export class Game {
     // items bob gently
     for (const k of ITEMS) { const o = this.items[k].obj; if (o.visible) o.children[0].rotation.y = t * 0.6; }
     this.lamps.update(dt, t, P.pos.x, P.pos.z);
+    for (const f of this.ctx.spinners || []) f(dt, P.pos.x, P.pos.z);
     this.updateRig(dt, P);
     this.spirits.update(dt, t, P, cam, this.flashlightOn, (s) => (s.grp === 'wdc' ? this.itemCount() >= 1 && this.ritual.phase === 0 : s.grp === 'roam' ? this.itemCount() >= 2 && this.ritual.phase === 0 : this.ritual.phase === 1 || this.ritual.phase === 2));
     const u = this.post.u;

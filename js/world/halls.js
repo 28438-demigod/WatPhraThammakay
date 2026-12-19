@@ -17,6 +17,7 @@ import { buildUbosot } from './ubosot.js';
 import { buildKhunYay } from './khunyay.js';
 import { buildCentennial } from './centennial.js';
 import { buildDining } from './dining.js';
+import { buildSheds } from './sheds.js';
 import { buildPlaza } from './plaza.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -469,6 +470,9 @@ export function buildHalls(ctx) {
 
   // ======================= Dining hall of Khun Yay (dining.js) =======================
   buildDining(ctx, Mt);
+
+  // ======================= the steel halls west of the WDC (sheds.js) =======================
+  buildSheds(ctx, Mt);
 
   // ======================= Centennial building & 60-year hall (exteriors) =======================
   buildCentennial(ctx);

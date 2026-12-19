@@ -3,8 +3,9 @@
 import * as THREE from 'three';
 import { walls, cap, merge, mesh, box } from './geom.js';
 import { LandMask, M } from './mask.js';
-import { PLAY, MASK_BOUNDS, SPLAT_BOUNDS, RING, UBOSOT_DECK, CENTENNIAL_PODIUM as PD, ISLAND, WDC_TOWERS, stadiumPoly } from './config.js';
+import { PLAY, MASK_BOUNDS, SPLAT_BOUNDS, RING, UBOSOT_DECK, CENTENNIAL_PODIUM as PD, ISLAND, WDC_TOWERS, SHEDS, stadiumPoly } from './config.js';
 import { SOLID, WATER as CWATER, GHOST } from '../collision.js';
+import { buildRoadMarks } from './roads.js';
 import { pointInPoly, distToSeg, polyBounds } from '../util.js';
 
 export function inPlay(x, z) { return pointInPoly(x, z, PLAY); }
@@ -19,6 +20,7 @@ export function buildMask(data) {
   mask.fillPoly([stadiumPoly(UBOSOT_DECK, 24, 5)], M.STRUCT);
   mask.fillCircle(ISLAND.x, ISLAND.z, ISLAND.r + 1.5, M.STRUCT);
   for (const t of WDC_TOWERS) mask.fillPoly([[[t.x0, t.z0], [t.x1, t.z0], [t.x1, t.z1], [t.x0, t.z1]]], M.STRUCT);
+  for (const t of SHEDS) mask.fillPoly([[[t.x0, t.z0], [t.x1, t.z0], [t.x1, t.z1], [t.x0, t.z1]]], M.STRUCT | M.PAVED);
   if (L.mongkol) mask.fillCircle(L.mongkol.c[0], L.mongkol.c[1], L.mongkol.r, M.STRUCT | M.PAVED);
   mask.fillCircle(0, 0, 124, M.STRUCT);
   mask.fillPoly([L.plaza.o], M.PLAZA | M.PAVED);
@@ -243,6 +245,9 @@ export function buildGround(ctx) {
   }
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xd9d2c4, roughness: 0.9 });
   scene.add(mesh(merge(wallG), wallMat, { cast: false }));
+
+  // lines on the roads, kerbs along the bigger ones
+  ctx.roadMarks = buildRoadMarks(ctx);
 
   return { ground, water, waterMat, groundMat };
 }

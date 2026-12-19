@@ -31,6 +31,7 @@ export const WARPS = [
   { th: 'อาคาร 100 ปีฯ', en: 'Centennial Building', at: [941, 1578], look: [941, 1466] },
   { th: 'ประตู 5', en: 'Gate 5', at: [606, 1595], look: [606, 1500] },
   { th: 'ประตู 7', en: 'Gate 7', at: [8, 1795], look: [8, 1600] },
+  { th: 'โถงโครงเหล็กข้างสภาฯ', en: 'Steel halls west of the WDC', at: [-375, 1160.8], look: [-490, 1160.8] },
 ];
 
 // the nearest spot to (x, z) where a person can stand: inside the play area, not in a pond,
